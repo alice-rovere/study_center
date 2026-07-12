@@ -5,6 +5,10 @@
 const { STORAGE_KEY, SHARED_KEY, formatLessonDate, escapeHtml } = window.StudyCommon;
 let lesson = null;
 
+function isLessonCompleted() {
+  return Boolean(lesson?.isCompleted);
+}
+
 function getLessonIdFromUrl() {
   const params = new URLSearchParams(window.location.search);
   return params.get('lessonId');
@@ -153,6 +157,8 @@ function ensureLessonCollections() {
   lesson.slideFileName = String(lesson.slideFileName || '').trim();
   lesson.slideFileDataUrl = String(lesson.slideFileDataUrl || '').trim();
   lesson.transcriptionText = String(lesson.transcriptionText || '');
+  lesson.isCompleted = Boolean(lesson.isCompleted);
+  lesson.completedAt = lesson.isCompleted ? String(lesson.completedAt || new Date().toISOString()) : '';
 
   lesson.questionsAnswers = lesson.questionsAnswers.map(item => {
     const next = {
@@ -203,8 +209,31 @@ function readFileAsText(file) {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
     reader.onerror = () => reject(new Error('Impossibile leggere il file di testo.'));
-    reader.readAsText(file);
+    reader.readAsText(file, 'utf-8');
   });
+}
+
+function readFileAsArrayBuffer(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Impossibile leggere il file di testo.'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function normalizeExternalUrl(value) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return '';
+
+  const candidate = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(trimmed) ? trimmed : `https://${trimmed}`;
+
+  try {
+    const parsed = new URL(candidate);
+    return /^https?:$/i.test(parsed.protocol) ? parsed.href : '';
+  } catch (error) {
+    return '';
+  }
 }
 
 function readFileAsDataUrl(file) {
@@ -226,7 +255,7 @@ function renderNotes(notes, query) {
     .filter(item => item.text.toLowerCase().includes(normalizedQuery));
 
   if (!notes.length) {
-    list.innerHTML = '<p>Nessun appunto inserito per questa lezione.</p>';
+  lesson.slideLink = normalizeExternalUrl(lesson.slideLink);
     return;
   }
 
@@ -242,18 +271,36 @@ function renderNotes(notes, query) {
           item => `
             <article class="detail-entry">
               <p class="detail-entry-text">${escapeHtml(item.text)}</p>
-              <div class="detail-entry-actions">
-                <button class="btn-danger btn-inline-action delete-note-btn" data-note-index="${item.id}" type="button">
-                  <span class="material-symbols-outlined">delete</span>
-                  Elimina
-                </button>
-              </div>
+              ${isLessonCompleted()
+                ? ''
+                : `
+                  <div class="detail-entry-actions">
+                    <button class="btn-danger btn-inline-action delete-note-btn" data-note-index="${item.id}" type="button">
+                      <span class="material-symbols-outlined">delete</span>
+                      Elimina
+                    </button>
+                  </div>
+                `}
             </article>
           `
         )
         .join('')}
     </div>
   `;
+}
+
+function renderCompletionControls() {
+  const button = document.getElementById('toggle-lesson-completed-btn');
+  const pageWrapper = document.querySelector('.page-wrapper');
+  if (!button || !pageWrapper || !lesson) return;
+
+  const completed = isLessonCompleted();
+  button.className = completed ? 'btn-primary' : 'btn-secondary';
+  button.innerHTML = completed
+    ? '<span class="material-symbols-outlined">edit_note</span>Riattiva Modifica Lezione'
+    : '<span class="material-symbols-outlined">task_alt</span>Lezione completata';
+
+  pageWrapper.classList.toggle('lesson-completed-mode', completed);
 }
 
 function renderQaList(entries) {
@@ -452,6 +499,27 @@ function renderLesson(searchValue = '') {
   renderGlossaryList(lesson.glossary || []);
   renderDeepLinks(lesson.deepLinks || []);
   renderLessonMaterials();
+  renderCompletionControls();
+}
+
+function toggleLessonCompletedState() {
+  if (!lesson) return;
+
+  const isCompleting = !isLessonCompleted();
+  if (isCompleting) {
+    const confirmed = window.confirm(
+      'Confermi che la lezione e completata? Gli input rapidi verranno nascosti e resteranno modificabili solo le sezioni dedicate a risposte, definizioni e link esercizi.'
+    );
+    if (!confirmed) return;
+  }
+
+  lesson.isCompleted = isCompleting;
+  lesson.completedAt = isCompleting ? new Date().toISOString() : '';
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
 }
 
 function showNotFoundState() {
@@ -472,6 +540,7 @@ function showNotFoundState() {
 function addQuickNote() {
   const textarea = document.getElementById('quick-note');
   if (!textarea || !lesson) return;
+  if (isLessonCompleted()) return;
 
   const value = textarea.value.trim();
   if (!value) return;
@@ -487,6 +556,7 @@ function addQuickNote() {
 
 function addQuickLink() {
   if (!lesson) return;
+  if (isLessonCompleted()) return;
 
   const urlInput = document.getElementById('quick-deep-link');
   const descriptionInput = document.getElementById('quick-deep-link-description');
@@ -515,6 +585,7 @@ function addQuickLink() {
 
 function addQuickQa() {
   if (!lesson) return;
+  if (isLessonCompleted()) return;
 
   const questionInput = document.getElementById('quick-qa-question');
   const question = questionInput?.value.trim() || '';
@@ -542,6 +613,7 @@ function addQuickQa() {
 
 function addQuickGlossary() {
   if (!lesson) return;
+  if (isLessonCompleted()) return;
 
   const termInput = document.getElementById('quick-glossary-term');
   const term = termInput?.value.trim() || '';
@@ -569,14 +641,21 @@ function addQuickGlossary() {
 
 async function saveLessonSlide() {
   if (!lesson) return;
+  if (isLessonCompleted()) return;
 
   const linkInput = document.getElementById('quick-slide-link');
   const fileInput = document.getElementById('quick-slide-file');
-  const slideLink = linkInput?.value.trim() || '';
+  const rawSlideLink = linkInput?.value.trim() || '';
+  const slideLink = normalizeExternalUrl(rawSlideLink);
   const file = fileInput?.files?.[0];
 
-  if (!slideLink && !file) {
+  if (!rawSlideLink && !file) {
     alert('Inserisci un link slide o seleziona un file da caricare.');
+    return;
+  }
+
+  if (rawSlideLink && !slideLink) {
+    alert('Il link slide non e valido. Usa un URL http(s) valido.');
     return;
   }
 
@@ -606,6 +685,7 @@ async function saveLessonSlide() {
 
 async function saveTranscriptionFromFile() {
   if (!lesson) return;
+  if (isLessonCompleted()) return;
 
   const fileInput = document.getElementById('quick-transcription-file');
   const file = fileInput?.files?.[0];
@@ -616,6 +696,12 @@ async function saveTranscriptionFromFile() {
 
   try {
     lesson.transcriptionText = await readFileAsText(file);
+    if (!lesson.transcriptionText.trim()) {
+      // Fallback per file .txt salvati con encoding legacy (es. Windows-1252).
+      const buffer = await readFileAsArrayBuffer(file);
+      const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array();
+      lesson.transcriptionText = new TextDecoder('windows-1252').decode(bytes);
+    }
   } catch (error) {
     alert('Errore nel caricamento della trascrizione.');
     return;
@@ -843,6 +929,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('save-lesson-slide-btn')?.addEventListener('click', saveLessonSlide);
   document.getElementById('save-transcription-btn')?.addEventListener('click', saveTranscriptionFromFile);
   document.getElementById('copy-summary-btn')?.addEventListener('click', copySummary);
+  document.getElementById('toggle-lesson-completed-btn')?.addEventListener('click', toggleLessonCompletedState);
 
   const slideLinkInput = document.getElementById('quick-slide-link');
   if (slideLinkInput && lesson?.slideLink) {

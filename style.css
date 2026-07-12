@@ -1552,6 +1552,10 @@ section.hidden {
   overflow-y: auto;
 }
 
+.lesson-completed-mode .lesson-input-panel {
+  display: none;
+}
+
 .side-card-primary .detail-section-title {
   color: rgba(255, 255, 255, 0.9);
 }

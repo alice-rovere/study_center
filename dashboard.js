@@ -271,20 +271,26 @@ function normalizeExerciseEntry(raw, source = 'Manuale', sourceLessonId = '') {
 }
 
 function normalizeLesson(raw) {
+  const isCompleted = Boolean(raw?.isCompleted);
+  const lessonId = raw?.lessonId || crypto.randomUUID();
   return {
-    lessonId: raw.lessonId || crypto.randomUUID(),
+    lessonId,
     lessonDate: raw.lessonDate || '',
     lessonTitle: raw.lessonTitle || 'Lezione senza titolo',
     category: raw.category || 'Generale',
     slideLink: raw.slideLink || '',
+    slideFileName: raw.slideFileName || '',
+    slideFileDataUrl: raw.slideFileDataUrl || '',
     transcriptionText: raw.transcriptionText || '',
-    questionsAnswers: Array.isArray(raw.questionsAnswers) ? raw.questionsAnswers.map(item => normalizeQaEntry(item, 'Lezione', raw.lessonId)) : [],
-    glossary: Array.isArray(raw.glossary) ? raw.glossary.map(item => normalizeGlossaryEntry(item, 'Lezione', raw.lessonId)) : [],
-    exercises: Array.isArray(raw.exercises) ? raw.exercises.map(item => normalizeExerciseEntry(item, 'Lezione', raw.lessonId)) : [],
+    questionsAnswers: Array.isArray(raw.questionsAnswers) ? raw.questionsAnswers.map(item => normalizeQaEntry(item, 'Lezione', lessonId)) : [],
+    glossary: Array.isArray(raw.glossary) ? raw.glossary.map(item => normalizeGlossaryEntry(item, 'Lezione', lessonId)) : [],
+    exercises: Array.isArray(raw.exercises) ? raw.exercises.map(item => normalizeExerciseEntry(item, 'Lezione', lessonId)) : [],
     deepLinks: Array.isArray(raw.deepLinks) ? raw.deepLinks : [],
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     importance: Number(raw.importance) || 3,
     notes: Array.isArray(raw.notes) ? raw.notes : [],
+    isCompleted,
+    completedAt: isCompleted ? String(raw?.completedAt || raw?.updatedAt || new Date().toISOString()) : '',
     createdAt: raw.createdAt || new Date().toISOString(),
     updatedAt: raw.updatedAt || new Date().toISOString()
   };
@@ -865,6 +871,8 @@ async function addLesson() {
     lessonTitle: values.title,
     category: '',
     slideLink: '',
+    slideFileName: '',
+    slideFileDataUrl: '',
     transcriptionText: '',
     questionsAnswers: [],
     glossary: [],
@@ -873,6 +881,8 @@ async function addLesson() {
     tags: [],
     importance: 3,
     notes: [],
+    isCompleted: false,
+    completedAt: '',
     createdAt: now,
     updatedAt: now
   };
