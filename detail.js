@@ -98,6 +98,11 @@ function renderNotes(notes, query) {
   if (!list) return;
 
   const normalizedQuery = query.trim().toLowerCase();
+  if (!notes.length) {
+    list.innerHTML = '<p>Nessun appunto inserito per questa lezione.</p>';
+    return;
+  }
+
   const filtered = notes.filter(note => note.toLowerCase().includes(normalizedQuery));
 
   if (filtered.length === 0) {
@@ -274,13 +279,34 @@ function persistCurrentLesson() {
 function syncSharedFromLesson(type, payload) {
   const shared = loadSharedKnowledge();
   if (type === 'glossary') {
-    shared.glossary.unshift({ ...payload, source: lesson.lessonTitle || 'Lezione' });
+    shared.glossary.unshift({
+      id: payload.id || crypto.randomUUID(),
+      ...payload,
+      source: lesson.lessonTitle || 'Lezione',
+      sourceLessonId: lesson.lessonId,
+      sourceLessonTitle: lesson.lessonTitle || 'Lezione',
+      status: payload.status || (payload.term && payload.definition ? 'completo' : 'da-completare')
+    });
   }
   if (type === 'qa') {
-    shared.qa.unshift({ ...payload, source: lesson.lessonTitle || 'Lezione' });
+    shared.qa.unshift({
+      id: payload.id || crypto.randomUUID(),
+      ...payload,
+      source: lesson.lessonTitle || 'Lezione',
+      sourceLessonId: lesson.lessonId,
+      sourceLessonTitle: lesson.lessonTitle || 'Lezione',
+      status: payload.status || (payload.question && payload.answer ? 'completo' : 'da-completare')
+    });
   }
   if (type === 'exercises') {
-    shared.exercises.unshift({ ...payload, source: lesson.lessonTitle || 'Lezione' });
+    shared.exercises.unshift({
+      id: payload.id || crypto.randomUUID(),
+      ...payload,
+      source: lesson.lessonTitle || 'Lezione',
+      sourceLessonId: lesson.lessonId,
+      sourceLessonTitle: lesson.lessonTitle || 'Lezione',
+      status: payload.status || (payload.delivery && payload.githubLink ? 'completo' : 'da-completare')
+    });
   }
   saveSharedKnowledge(shared);
 }
@@ -305,13 +331,18 @@ function addQuickQa() {
   const answerInput = document.getElementById('quick-qa-answer');
   const question = questionInput?.value.trim() || '';
   const answer = answerInput?.value.trim() || '';
-  if (!question || !answer) return;
+  if (!question) return;
 
   lesson.questionsAnswers = Array.isArray(lesson.questionsAnswers) ? lesson.questionsAnswers : [];
-  lesson.questionsAnswers.unshift({ question, answer });
+  lesson.questionsAnswers.unshift({ id: crypto.randomUUID(), question, answer, status: question && answer ? 'completo' : 'da-completare' });
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
-  syncSharedFromLesson('qa', { question, answer });
+  syncSharedFromLesson('qa', {
+    id: lesson.questionsAnswers[0].id,
+    question,
+    answer,
+    status: question && answer ? 'completo' : 'da-completare'
+  });
 
   if (questionInput) questionInput.value = '';
   if (answerInput) answerInput.value = '';
@@ -324,13 +355,18 @@ function addQuickGlossary() {
   const definitionInput = document.getElementById('quick-glossary-definition');
   const term = termInput?.value.trim() || '';
   const definition = definitionInput?.value.trim() || '';
-  if (!term || !definition) return;
+  if (!term) return;
 
   lesson.glossary = Array.isArray(lesson.glossary) ? lesson.glossary : [];
-  lesson.glossary.unshift({ term, definition });
+  lesson.glossary.unshift({ id: crypto.randomUUID(), term, definition, status: term && definition ? 'completo' : 'da-completare' });
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
-  syncSharedFromLesson('glossary', { term, definition });
+  syncSharedFromLesson('glossary', {
+    id: lesson.glossary[0].id,
+    term,
+    definition,
+    status: term && definition ? 'completo' : 'da-completare'
+  });
 
   if (termInput) termInput.value = '';
   if (definitionInput) definitionInput.value = '';
@@ -343,13 +379,18 @@ function addQuickExercise() {
   const linkInput = document.getElementById('quick-exercise-link');
   const delivery = deliveryInput?.value.trim() || '';
   const githubLink = linkInput?.value.trim() || '';
-  if (!delivery) return;
+  if (!delivery && !githubLink) return;
 
   lesson.exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
-  lesson.exercises.unshift({ delivery, githubLink });
+  lesson.exercises.unshift({ id: crypto.randomUUID(), delivery, githubLink, status: delivery && githubLink ? 'completo' : 'da-completare' });
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
-  syncSharedFromLesson('exercises', { delivery, githubLink });
+  syncSharedFromLesson('exercises', {
+    id: lesson.exercises[0].id,
+    delivery,
+    githubLink,
+    status: delivery && githubLink ? 'completo' : 'da-completare'
+  });
 
   if (deliveryInput) deliveryInput.value = '';
   if (linkInput) linkInput.value = '';
