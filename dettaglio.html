@@ -1,339 +1,164 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>ScholarHub - Dettaglio Lezione</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <link href="style.css" rel="stylesheet"/>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>StudyNotes - Dettaglio Lezione</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <link href="style.css" rel="stylesheet" />
 </head>
+
 <body>
   <div class="page-wrapper">
-    <!-- Fixed SideNavBar -->
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="brand-icon">
-          <span class="material-symbols-outlined">auto_stories</span>
+          <span class="material-symbols-outlined">note</span>
         </div>
         <div>
-          <h1 class="brand-title">ScholarHub</h1>
-          <p class="brand-subtitle">Centro di Controllo Studente</p>
+          <h1 class="brand-title">StudyNotes</h1>
+          <p class="brand-subtitle">Dettaglio Lezione</p>
         </div>
       </div>
       <nav class="sidebar-nav">
         <a class="nav-item active" href="index.html">
-          <span class="material-symbols-outlined">calendar_month</span>
-          <span>Calendario</span>
+          <span class="material-symbols-outlined">description</span>
+          <span>Lezioni</span>
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" href="index.html" onclick="return goToTab('Categories')">
           <span class="material-symbols-outlined">folder_open</span>
-          <span>Risorse</span>
+          <span>Categorie</span>
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" href="index.html" onclick="return goToTab('Links')">
           <span class="material-symbols-outlined">link</span>
           <span>Link Utili</span>
         </a>
-        <a class="nav-item" href="#">
-          <span class="material-symbols-outlined">settings</span>
-          <span>Impostazioni</span>
-        </a>
       </nav>
       <div class="sidebar-footer">
-        <button class="sidebar-action-btn">
-          <span class="material-symbols-outlined">add_circle</span>
-          Nuova Sessione
-        </button>
-        <div class="sidebar-secondary-links">
-          <a class="sidebar-link" href="#">
-            <span class="material-symbols-outlined">help</span>
-            <span>Aiuto</span>
-          </a>
-          <a class="sidebar-link" href="#">
-            <span class="material-symbols-outlined">logout</span>
-            <span>Logout</span>
-          </a>
-        </div>
+        <a class="sidebar-action-btn" href="index.html" style="text-decoration: none;">
+          <span class="material-symbols-outlined">arrow_back</span>
+          Torna alle lezioni
+        </a>
       </div>
     </aside>
 
-    <!-- Main Content Wrapper -->
     <main class="main-workspace">
-      <!-- TopAppBar -->
       <header class="top-app-bar">
         <div class="top-bar-left">
           <div class="search-container">
             <span class="material-symbols-outlined search-icon">search</span>
-            <input class="search-input" placeholder="Cerca lezioni, materiali..." type="text"/>
+            <input class="search-input" id="detail-search" placeholder="Filtra appunti della lezione..." type="text" />
           </div>
         </div>
         <div class="top-bar-right">
-          <div class="notifications-buttons">
-            <button class="icon-btn">
-              <span class="material-symbols-outlined">notifications</span>
-              <span class="notification-badge"></span>
-            </button>
-            <button class="icon-btn">
-              <span class="material-symbols-outlined">dark_mode</span>
-            </button>
-          </div>
-          <div class="divider-vertical"></div>
-          <div class="user-profile">
-            <div class="user-info">
-              <p class="user-name">Marco Rossi</p>
-              <p class="user-tier">Studente Premium</p>
-            </div>
-            <img alt="Profilo Marco Rossi" class="user-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8CE1UAQFQAy4_kVDiPO9aCx9NTqbBHMltog3Zw8geIerIErRHB45oe-w4pvjaRgJlrH35Kn6auPYTcWmtK4sBwxP0PTR8lXcxCj4_mmtBi2NbbivIVZUjE-Wh_hxAyhVKY1oaK4HP9uyr0gJ7yeR7uvajNeuVJUNpJfooIZCnWIcsAFTQtJDwbYhxXwdP4w0Bd_4NnyKFZGMurbHLpFyDBBb6zkxy06O43jhm_bmBBfn22jTuvLSYzg"/>
-          </div>
+          <button class="icon-btn" id="toggle-favorite-btn" type="button" aria-label="Preferita">
+            <span class="material-symbols-outlined" id="favorite-icon">star_outline</span>
+          </button>
         </div>
       </header>
 
-      <!-- Page Content -->
       <div class="content-canvas">
-        <!-- Breadcrumbs & Actions -->
         <div class="section-header" style="align-items: center; margin-bottom: 32px;">
           <nav class="breadcrumbs">
             <a class="breadcrumb-link" href="index.html">
-              <span class="material-symbols-outlined text-sm">calendar_today</span>
-              Calendario
+              <span class="material-symbols-outlined text-sm">description</span>
+              Lezioni
             </a>
             <span class="material-symbols-outlined breadcrumb-separator">chevron_right</span>
-            <span class="breadcrumb-current">Dettaglio Lezione</span>
+            <span class="breadcrumb-current" id="breadcrumb-current">Dettaglio</span>
           </nav>
           <div class="resource-actions" style="margin-top: 0; display: flex; gap: 12px;">
-            <button class="btn-secondary">
-              <span class="material-symbols-outlined">edit</span>
-              Modifica
+            <button class="btn-secondary" id="copy-summary-btn" type="button">
+              <span class="material-symbols-outlined">content_copy</span>
+              Copia Sintesi
             </button>
-            <a href="index.html" class="btn-primary" style="text-decoration: none;">
+            <a class="btn-primary" href="index.html" style="text-decoration: none;">
               <span class="material-symbols-outlined">arrow_back</span>
-              Torna al Calendario
+              Torna
             </a>
           </div>
         </div>
 
-        <!-- Bento Grid Layout -->
         <div class="bento-grid">
-          <!-- Main Lesson Info (8 cols) -->
           <div class="col-main">
-            <!-- Header Card -->
             <div class="card detail-header-card">
-              <!-- Decorative gradient blur -->
               <div class="decorative-blur"></div>
-              
               <div class="detail-header-content">
                 <div class="detail-tag-row">
-                  <span class="tag-badge development-be">Sviluppo Backend</span>
-                  <div class="detail-stars">
-                    <span class="material-symbols-outlined fill">star</span>
-                    <span class="material-symbols-outlined fill">star</span>
-                    <span class="material-symbols-outlined fill">star</span>
-                    <span class="material-symbols-outlined fill">star</span>
-                    <span class="material-symbols-outlined">star</span>
-                    <span class="detail-stars-label">(4/5)</span>
-                  </div>
+                  <span class="tag-badge development-be" id="lesson-category">Categoria</span>
+                  <div class="detail-stars" id="lesson-importance"></div>
                 </div>
-                
-                <h2 class="detail-title">Introduzione a React Backend</h2>
-                
+                <h2 class="detail-title" id="lesson-title">Titolo lezione</h2>
                 <div class="detail-meta-row">
                   <div class="meta-item">
                     <span class="material-symbols-outlined">event</span>
-                    <span>Mercoledì, 24 Ottobre 2023</span>
+                    <span id="lesson-created">-</span>
                   </div>
                   <div class="meta-item">
-                    <span class="material-symbols-outlined">schedule</span>
-                    <span>14:30 - 16:30 (2 ore)</span>
+                    <span class="material-symbols-outlined">update</span>
+                    <span id="lesson-updated">-</span>
                   </div>
                   <div class="meta-item">
-                    <span class="material-symbols-outlined">location_on</span>
-                    <span>Aula Virtuale A</span>
-                  </div>
-                  
-                  <div class="status-selection-wrapper">
-                    <span class="status-label">Stato:</span>
-                    <div class="status-toggle">
-                      <button class="status-toggle-btn active" id="status-present">
-                        Presenza Live
-                      </button>
-                      <button class="status-toggle-btn" id="status-absent">
-                        Assente
-                      </button>
-                    </div>
+                    <span class="material-symbols-outlined">notes</span>
+                    <span id="lesson-notes-count">0 note</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Description Section -->
             <div class="card detail-card-inner">
               <div class="detail-section-title-wrapper">
                 <span class="vertical-marker primary"></span>
-                <h3 class="detail-section-title">Sintesi della Lezione</h3>
+                <h3 class="detail-section-title">Appunti della Lezione</h3>
               </div>
-              <div class="prose-block">
-                <p>In questa sessione abbiamo esplorato i concetti fondamentali dell'integrazione di React con architetture backend. Il focus principale è stato posto sull'utilizzo degli <strong>Hooks</strong> per la gestione delle chiamate asincrone e sulla strutturazione dei servizi API.</p>
-                <p>Punti chiave trattati:</p>
-                <ul class="prose-list">
-                  <li>Configurazione di Axios per le richieste HTTP.</li>
-                  <li>Gestione dello stato globale per il caching delle risposte.</li>
-                  <li>Implementazione di Error Boundaries per la resilienza dell'interfaccia.</li>
-                  <li>Pattern di autenticazione JWT lato client.</li>
-                </ul>
-              </div>
-            </div>
-
-            <!-- Resources Area -->
-            <div class="card detail-card-inner">
-              <div class="resources-list-header">
-                <div class="detail-section-title-wrapper" style="margin-bottom: 0;">
-                  <span class="vertical-marker primary"></span>
-                  <h3 class="detail-section-title">Materiali Didattici</h3>
-                </div>
-                <a class="link-download-all" href="#">
-                  <span class="material-symbols-outlined">download_for_offline</span>
-                  Scarica tutti
-                </a>
-              </div>
-              
-              <div class="resources-inline-grid">
-                <!-- Resource Item 1 -->
-                <div class="resource-inline-item">
-                  <div class="resource-inline-icon-container pdf">
-                    <span class="material-symbols-outlined">picture_as_pdf</span>
-                  </div>
-                  <div class="resource-inline-details">
-                    <p class="resource-inline-name">Slide_Introduzione_React_BE.pdf</p>
-                    <p class="resource-inline-meta">4.2 MB • Documento PDF</p>
-                  </div>
-                  <span class="material-symbols-outlined resource-inline-action">visibility</span>
-                </div>
-
-                <!-- Resource Item 2 -->
-                <div class="resource-inline-item">
-                  <div class="resource-inline-icon-container image">
-                    <span class="material-symbols-outlined">image</span>
-                  </div>
-                  <div class="resource-inline-details">
-                    <p class="resource-inline-name">Schema_Architettura_App.png</p>
-                    <p class="resource-inline-meta">1.8 MB • Immagine</p>
-                  </div>
-                  <span class="material-symbols-outlined resource-inline-action">visibility</span>
-                </div>
-
-                <!-- Resource Item 3 -->
-                <div class="resource-inline-item" style="grid-column: span 1;">
-                  <div class="resource-inline-icon-container zip">
-                    <span class="material-symbols-outlined">code_blocks</span>
-                  </div>
-                  <div class="resource-inline-details">
-                    <p class="resource-inline-name">Frammento_Codice_API_Client.zip</p>
-                    <p class="resource-inline-meta">0.5 MB • Archivio</p>
-                  </div>
-                  <span class="material-symbols-outlined resource-inline-action">download</span>
-                </div>
-              </div>
+              <div class="prose-block" id="lesson-notes-list"></div>
             </div>
           </div>
 
-          <!-- Sidebar Content (4 cols) -->
           <div class="col-side">
-            <!-- Self-Assessment / Understanding -->
             <div class="side-card-primary">
               <div class="detail-section-title-wrapper">
                 <span class="vertical-marker primary" style="background-color: rgba(255,255,255,0.4)"></span>
-                <h3 class="detail-section-title">Domande da Approfondire</h3>
+                <h3 class="detail-section-title">Tag Lezione</h3>
               </div>
-              <div class="questions-list" id="questions-list">
-                <div class="question-item">
-                  <span class="material-symbols-outlined question-icon">help</span>
-                  <p class="question-text">Come gestire il caching globale con React Query?</p>
-                </div>
-                <div class="question-item">
-                  <span class="material-symbols-outlined question-icon">help</span>
-                  <p class="question-text">Quali sono le migliori pratiche per l'autenticazione JWT?</p>
-                </div>
-                <div class="question-item">
-                  <span class="material-symbols-outlined question-icon">help</span>
-                  <p class="question-text">Differenza tra useMemo e useCallback in questo contesto?</p>
-                </div>
-              </div>
-              <button class="btn-white-outline" id="add-question-btn">
-                Aggiungi Domanda
-              </button>
+              <div class="tags-container" id="lesson-tags"></div>
             </div>
 
-            <!-- External Links -->
             <div class="card detail-card-inner">
               <div class="detail-section-title-wrapper">
                 <span class="vertical-marker secondary"></span>
-                <h3 class="detail-section-title">Link Utili</h3>
+                <h3 class="detail-section-title">Aggiungi Nota Rapida</h3>
               </div>
-              <div class="side-links-list">
-                <a class="side-link-item" href="#">
-                  <span class="material-symbols-outlined side-link-icon">language</span>
-                  <div>
-                    <p class="side-link-title">Documentazione Ufficiale React</p>
-                    <p class="side-link-url">reactjs.org/docs/getting-started</p>
-                  </div>
-                </a>
-                <a class="side-link-item" href="#">
-                  <span class="material-symbols-outlined side-link-icon">smart_display</span>
-                  <div>
-                    <p class="side-link-title">Tutorial Axios &amp; Hooks</p>
-                    <p class="side-link-url">youtube.com/watch?v=API-Call</p>
-                  </div>
-                </a>
-                <a class="side-link-item" href="#">
-                  <span class="material-symbols-outlined side-link-icon">article</span>
-                  <div>
-                    <p class="side-link-title">Migliori Pratiche Integrazione Backend</p>
-                    <p class="side-link-url">medium.com/engineering/react-be</p>
-                  </div>
-                </a>
+              <div class="panel-form-group" style="gap: 12px;">
+                <textarea class="panel-textarea" id="quick-note" rows="4"
+                  placeholder="Scrivi una nuova nota per questa lezione..."></textarea>
+                <button class="btn-primary" id="save-quick-note-btn" type="button">
+                  <span class="material-symbols-outlined">save</span>
+                  Salva Nota
+                </button>
               </div>
             </div>
 
-            <!-- Tags Section -->
-            <div class="card detail-card-inner">
+            <div class="card detail-card-inner" id="detail-empty" style="display: none;">
               <div class="detail-section-title-wrapper">
                 <span class="vertical-marker tertiary"></span>
-                <h3 class="detail-section-title">Tag di Riferimento</h3>
+                <h3 class="detail-section-title">Lezione non trovata</h3>
               </div>
-              <div class="tags-container">
-                <span class="tag-item react">#ReactJS</span>
-                <span class="tag-item backend">#Backend</span>
-                <span class="tag-item api">#API</span>
-                <span class="tag-item hooks">#Hooks</span>
-                <span class="tag-item js">#JavaScript</span>
-                <span class="tag-item react">#Axios</span>
-              </div>
-            </div>
-
-            <!-- Reminder Card -->
-            <div class="reminder-card">
-              <div class="reminder-bg" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD_QwwFXNGkYg9syAap6KMjfYpFOou4G7j-iiPrq_XouHIN6Gn3zQh45AYZGJy1boEVtZGPqzevL2KCtADUpiNTUB8TBPG5d2r7-_KDReCkwUMPxhafRGAP9gM56upxNR46QLY29-wpd11KsyQFtFSsStIWmBz4h1k7XlpntvgJEzpWn_zZOTuQqPUQ4sqTNpM8OqSfYqmOeCUek5sunft2pdOabqEZrPp4Qw8efbW3xg-nRBFYs0fgtw');"></div>
-              <div class="reminder-overlay">
-                <p class="reminder-tag">Prossimo Obiettivo</p>
-                <h4 class="reminder-title">Revisione Progetto Finale</h4>
-                <p class="reminder-time">
-                  <span class="material-symbols-outlined text-sm">alarm</span>
-                  Tra 2 giorni
-                </p>
-              </div>
+              <p class="resource-meta">La lezione richiesta non esiste o e stata rimossa.</p>
+              <a class="btn-secondary" href="index.html" style="margin-top: 16px; text-decoration: none; width: fit-content;">
+                Torna alla dashboard
+              </a>
             </div>
           </div>
         </div>
       </div>
     </main>
-
-    <!-- Floating Action for Quick Note -->
-    <button class="fab-btn">
-      <span class="material-symbols-outlined">note_add</span>
-      <span class="fab-tooltip">Aggiungi Nota Rapida</span>
-    </button>
   </div>
 
   <script src="detail.js"></script>
 </body>
+
 </html>

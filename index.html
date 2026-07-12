@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>Centro di Controllo Studio</title>
+  <title>StudyNotes - Lezioni Web Dev</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
     rel="stylesheet" />
@@ -13,35 +13,32 @@
 
 <body>
   <div class="page-wrapper">
-    <!-- SideNavBar -->
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="brand-icon">
-          <span class="material-symbols-outlined">school</span>
+          <span class="material-symbols-outlined">note</span>
         </div>
         <div>
-          <h1 class="brand-title">ScholarHub</h1>
-          <p class="brand-subtitle">Zona Deep Work</p>
+          <h1 class="brand-title">StudyNotes</h1>
+          <p class="brand-subtitle">Lezioni Separate</p>
         </div>
       </div>
+
       <nav class="sidebar-nav">
-        <a class="nav-item active" id="nav-Calendar" onclick="switchTab('Calendar')">
-          <span class="material-symbols-outlined">calendar_today</span>
-          <span>Calendario</span>
+        <a class="nav-item active" id="nav-Notes" onclick="switchTab('Notes')">
+          <span class="material-symbols-outlined">description</span>
+          <span>Lezioni</span>
         </a>
-        <a class="nav-item" id="nav-Resources" onclick="switchTab('Resources')">
+        <a class="nav-item" id="nav-Categories" onclick="switchTab('Categories')">
           <span class="material-symbols-outlined">folder_open</span>
-          <span>Risorse</span>
+          <span>Categorie</span>
         </a>
         <a class="nav-item" id="nav-Links" onclick="switchTab('Links')">
           <span class="material-symbols-outlined">link</span>
           <span>Link Utili</span>
         </a>
-        <a class="nav-item" id="nav-Settings" onclick="switchTab('Settings')">
-          <span class="material-symbols-outlined">settings</span>
-          <span>Impostazioni</span>
-        </a>
       </nav>
+
       <div class="sidebar-footer">
         <button class="sidebar-action-btn" onclick="togglePanel(true)">
           <span class="material-symbols-outlined">add</span>
@@ -50,7 +47,7 @@
         <div class="sidebar-secondary-links">
           <a class="sidebar-link">
             <span class="material-symbols-outlined">bolt</span>
-            <span>Accesso Rapido</span>
+            <span>Preferiti</span>
           </a>
           <a class="sidebar-link">
             <span class="material-symbols-outlined">history</span>
@@ -60,351 +57,123 @@
       </div>
     </aside>
 
-    <!-- Main Workspace -->
     <main class="main-workspace">
-      <!-- TopAppBar -->
       <header class="top-app-bar">
         <div class="top-bar-left">
           <div class="search-container">
             <span class="material-symbols-outlined search-icon">search</span>
-            <input class="search-input" placeholder="Cerca lezioni, risorse..." type="text" />
+            <input class="search-input" id="global-search" placeholder="Cerca lezioni o appunti..." type="text" />
           </div>
         </div>
         <div class="top-bar-right">
           <div class="notifications-buttons">
-            <button class="icon-btn">
+            <button class="icon-btn" type="button" aria-label="Notifiche">
               <span class="material-symbols-outlined">notifications</span>
               <span class="notification-badge"></span>
             </button>
-            <button class="icon-btn">
+            <button class="icon-btn" type="button" aria-label="Aiuto">
               <span class="material-symbols-outlined">help_outline</span>
             </button>
-          </div>
-          <div class="divider-vertical"></div>
-          <div class="user-profile">
-            <div class="user-info">
-              <p class="user-name">Alex Fischer</p>
-              <p class="user-tier">Piano Pro</p>
-            </div>
-            <img alt="Profilo Alex Fischer" class="user-avatar"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuC18cq1JVro6mhrwys1UQw5Er3Nt8b2ZPOk109_1Xx93lu80FZ_r3MtgRG2RZowg8t3cNHM9fLcMVa-c0GJ83Ktp6To5ES0tySL3ykttBt87RxoxC1vHFosywEaHV28XWpSwKAo_auWisHe3ZJJ5A4N_PLf_E5Bo6rT07LOtbme9C8t76hrmiIX0TsBLZzdu86JEtaj-YlM-hUZJHcNM8PVpmCVJgD4iPJu3zAFzuDpF-dcOy4jx-_gYQ" />
           </div>
         </div>
       </header>
 
-      <!-- Content Area -->
       <div class="content-canvas" id="content-canvas">
-
-        <!-- Calendar Section -->
-        <section class="calendar-section" id="section-Calendar">
+        <section class="notes-section" id="section-Notes">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Ottobre 2023</h2>
-              <p class="section-subtitle">Il tuo programma di studio per questo mese</p>
+              <h2 class="section-title">Lezioni del Corso</h2>
+              <p class="section-subtitle">Ogni lezione resta separata con i propri appunti</p>
             </div>
             <div class="toggle-group">
-              <button class="toggle-btn active">Mese</button>
-              <button class="toggle-btn">Settimana</button>
-              <button class="toggle-btn">Giorno</button>
+              <button class="toggle-btn active" data-sort="recent">Recenti</button>
+              <button class="toggle-btn" data-sort="title">A-Z</button>
+              <button class="toggle-btn" data-sort="category">Categoria</button>
             </div>
-          </div>
-
-          <div class="card">
-            <div class="calendar-grid calendar-header-row">
-              <div class="calendar-header-cell">Lun</div>
-              <div class="calendar-header-cell">Mar</div>
-              <div class="calendar-header-cell">Mer</div>
-              <div class="calendar-header-cell">Gio</div>
-              <div class="calendar-header-cell">Ven</div>
-              <div class="calendar-header-cell weekend">Sab</div>
-              <div class="calendar-header-cell weekend">Dom</div>
-            </div>
-            <div class="calendar-grid">
-              <!-- Out of month days -->
-              <div class="day-cell inactive">25</div>
-              <div class="day-cell inactive">26</div>
-              <div class="day-cell inactive">27</div>
-              <div class="day-cell inactive">28</div>
-              <div class="day-cell inactive">29</div>
-              <div class="day-cell inactive">30</div>
-
-              <!-- Month days -->
-              <div class="day-cell">1</div>
-              <div class="day-cell">2</div>
-              <div class="day-cell">
-                3
-                <div class="badge-wrapper">
-                  <span class="lesson-badge development">Sviluppo Web</span>
-                </div>
-              </div>
-              <div class="day-cell">4</div>
-              <div class="day-cell">
-                5
-                <div class="badge-wrapper">
-                  <span class="lesson-badge design">UI Design</span>
-                </div>
-              </div>
-              <div class="day-cell">6</div>
-              <div class="day-cell weekend">7</div>
-              <div class="day-cell weekend">8</div>
-              <div class="day-cell active-today">9</div>
-              <div class="day-cell">10</div>
-              <div class="day-cell">
-                11
-                <div class="badge-wrapper">
-                  <a href="dettaglio.html" class="lesson-badge development" style="text-decoration: none;">React
-                    Backend</a>
-                </div>
-              </div>
-              <div class="day-cell">12</div>
-              <div class="day-cell">13</div>
-              <div class="day-cell weekend">14</div>
-              <div class="day-cell weekend">15</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Resources Section -->
-        <section class="resources-section hidden" id="section-Resources">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Risorse</h2>
-              <p class="section-subtitle">Materiali del corso e documentazione</p>
-            </div>
-            <button class="btn-primary">
-              <span class="material-symbols-outlined">upload</span>
-              Carica Risorsa
-            </button>
           </div>
 
           <div class="filters-bar">
-            <div class="search-container filters-search">
-              <span class="material-symbols-outlined search-icon">search</span>
-              <input class="search-input" placeholder="Cerca risorse..." type="text" />
-            </div>
-            <div class="filters-chips">
-              <button class="chip-btn active">Tutto</button>
-              <button class="chip-btn">PDF</button>
-              <button class="chip-btn">Video</button>
-              <button class="chip-btn">Note</button>
-            </div>
+            <div class="filters-chips" id="category-filters"></div>
           </div>
 
-          <div class="resource-grid">
-            <!-- Resource Card 1 -->
-            <div class="card resource-card">
-              <div class="resource-header">
-                <div class="resource-icon-container pdf">
-                  <span class="material-symbols-outlined">picture_as_pdf</span>
-                </div>
-                <span class="resource-category-tag">Sviluppo</span>
-              </div>
-              <h3 class="resource-title">Typescript Deep Dive.pdf</h3>
-              <p class="resource-meta">Caricato il 12 Ott 2023 • 14.2 MB</p>
-              <div class="resource-actions">
-                <button class="btn-secondary">Anteprima</button>
-                <button class="btn-primary">
-                  <span class="material-symbols-outlined">download</span>
-                  Scarica
-                </button>
-              </div>
-            </div>
+          <div class="resource-grid" id="lessons-list"></div>
 
-            <!-- Resource Card 2 -->
-            <div class="card resource-card">
-              <div class="resource-header">
-                <div class="resource-icon-container notes">
-                  <span class="material-symbols-outlined">description</span>
-                </div>
-                <span class="resource-category-tag">Note</span>
-              </div>
-              <h3 class="resource-title">Sintesi React Patterns</h3>
-              <p class="resource-meta">Caricato il 10 Ott 2023 • 2.5 MB</p>
-              <div class="resource-actions">
-                <button class="btn-secondary">Apri</button>
-                <button class="btn-primary">
-                  <span class="material-symbols-outlined">download</span>
-                  Scarica
-                </button>
-              </div>
-            </div>
-
-            <!-- Resource Card 3 -->
-            <div class="card resource-card">
-              <div class="resource-header">
-                <div class="resource-icon-container video">
-                  <span class="material-symbols-outlined">video_library</span>
-                </div>
-                <span class="resource-category-tag">Design</span>
-              </div>
-              <h3 class="resource-title">Modern UI Layouts.mp4</h3>
-              <p class="resource-meta">Caricato il 08 Ott 2023 • 842 MB</p>
-              <div class="resource-actions">
-                <button class="btn-secondary">Guarda</button>
-                <button class="btn-primary">
-                  <span class="material-symbols-outlined">download</span>
-                  Scarica
-                </button>
-              </div>
-            </div>
+          <div class="card" id="lessons-empty-state" style="padding: 32px; text-align: center; display: none;">
+            <h3 class="resource-title" style="font-size: 20px;">Nessuna lezione disponibile</h3>
+            <p class="resource-meta" style="margin-top: 8px; margin-bottom: 0;">Inizia con il pulsante Aggiungi Lezione.</p>
           </div>
         </section>
 
-        <!-- Useful Links Section -->
+        <section class="resources-section hidden" id="section-Categories">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Categorie</h2>
+              <p class="section-subtitle">Raggruppa le lezioni per area di studio</p>
+            </div>
+          </div>
+
+          <div class="resource-grid" id="categories-list"></div>
+        </section>
+
         <section class="links-section hidden" id="section-Links">
           <div class="section-header">
             <div>
               <h2 class="section-title">Link Utili</h2>
-              <p class="section-subtitle">Segnalibri esterni e piattaforme di apprendimento</p>
+              <p class="section-subtitle">Riferimenti esterni per il tuo percorso</p>
             </div>
           </div>
 
           <div class="links-grid">
-            <!-- Link Card 1 -->
             <div class="card link-card">
               <div class="link-header">
-                <span class="link-tag tutorial">Tutorial</span>
+                <span class="link-tag tutorial">Docs</span>
                 <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
               </div>
               <h3 class="link-title">MDN Web Docs</h3>
-              <p class="link-description">La risorsa definitiva per gli sviluppatori, dagli sviluppatori.</p>
-              <a class="link-open-btn" href="#">
+              <p class="link-description">Documentazione HTML, CSS e JavaScript sempre aggiornata.</p>
+              <a class="link-open-btn" href="https://developer.mozilla.org/" target="_blank" rel="noreferrer noopener">
                 Apri Link
                 <span class="material-symbols-outlined">open_in_new</span>
               </a>
             </div>
 
-            <!-- Link Card 2 -->
             <div class="card link-card">
               <div class="link-header">
-                <span class="link-tag inspiration">Ispirazione</span>
+                <span class="link-tag inspiration">Community</span>
                 <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
               </div>
-              <h3 class="link-title">Dribbble Showcases</h3>
-              <p class="link-description">Sfoglia i migliori designer e creativi del mondo.</p>
-              <a class="link-open-btn" href="#">
+              <h3 class="link-title">Stack Overflow</h3>
+              <p class="link-description">Q&A tecnica per dubbi specifici durante lo studio.</p>
+              <a class="link-open-btn" href="https://stackoverflow.com/" target="_blank" rel="noreferrer noopener">
                 Apri Link
                 <span class="material-symbols-outlined">open_in_new</span>
               </a>
             </div>
 
-            <!-- Link Card 3 -->
             <div class="card link-card">
               <div class="link-header">
-                <span class="link-tag tool">Strumento</span>
+                <span class="link-tag tool">Tool</span>
                 <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
               </div>
-              <h3 class="link-title">Figma Community</h3>
-              <p class="link-description">Un posto dove condividere plugin, file e altro ancora.</p>
-              <a class="link-open-btn" href="#">
+              <h3 class="link-title">Can I Use</h3>
+              <p class="link-description">Compatibilita browser per feature CSS e JavaScript.</p>
+              <a class="link-open-btn" href="https://caniuse.com/" target="_blank" rel="noreferrer noopener">
                 Apri Link
                 <span class="material-symbols-outlined">open_in_new</span>
               </a>
             </div>
           </div>
         </section>
-
-        <!-- Settings Section -->
-        <section class="settings-section-container hidden" id="section-Settings">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Impostazioni</h2>
-              <p class="section-subtitle">Gestisci il tuo account e le tue preferenze</p>
-            </div>
-          </div>
-
-          <div class="settings-container">
-            <!-- Profile Part -->
-            <div class="settings-section">
-              <h3 class="settings-title">Profilo Pubblico</h3>
-              <div class="profile-row">
-                <div class="avatar-wrapper">
-                  <img alt="Profilo Grande" class="avatar-large"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuC18cq1JVro6mhrwys1UQw5Er3Nt8b2ZPOk109_1Xx93lu80FZ_r3MtgRG2RZowg8t3cNHM9fLcMVa-c0GJ83Ktp6To5ES0tySL3ykttBt87RxoxC1vHFosywEaHV28XWpSwKAo_auWisHe3ZJJ5A4N_PLf_E5Bo6rT07LOtbme9C8t76hrmiIX0TsBLZzdu86JEtaj-YlM-hUZJHcNM8PVpmCVJgD4iPJu3zAFzuDpF-dcOy4jx-_gYQ" />
-                  <button class="avatar-edit-btn">
-                    <span class="material-symbols-outlined">edit</span>
-                  </button>
-                </div>
-                <div class="form-wrapper">
-                  <div class="form-grid">
-                    <div class="form-group">
-                      <label class="form-label">Nome Completo</label>
-                      <input class="form-input" type="text" value="Alex Fischer" />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">Indirizzo Email</label>
-                      <input class="form-input" type="email" value="alex.f@university.edu" />
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Bio</label>
-                    <textarea class="form-textarea"
-                      rows="3">Sviluppatore appassionato che studia tecnologie web moderne e design UX.</textarea>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Notifications Part -->
-            <div class="settings-section">
-              <h3 class="settings-title">Notifiche</h3>
-              <div class="notification-row">
-                <div class="notification-details">
-                  <p>Notifiche Email</p>
-                  <p>Ricevi riepiloghi settimanali e aggiornamenti</p>
-                </div>
-                <label class="switch">
-                  <input checked type="checkbox" />
-                  <span class="slider"></span>
-                </label>
-              </div>
-              <div class="notification-row">
-                <div class="notification-details">
-                  <p>Promemoria Sessioni</p>
-                  <p>Notifiche push prima di iniziare una lezione</p>
-                </div>
-                <label class="switch">
-                  <input checked type="checkbox" />
-                  <span class="slider"></span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Appearance Part -->
-            <div class="settings-section">
-              <h3 class="settings-title">Aspetto</h3>
-              <div class="appearance-options">
-                <button class="appearance-card selected">
-                  <span class="material-symbols-outlined appearance-icon">light_mode</span>
-                  <span class="appearance-label">Modalità Chiara</span>
-                </button>
-                <button class="appearance-card disabled">
-                  <span class="material-symbols-outlined appearance-icon">dark_mode</span>
-                  <span class="appearance-label">Modalità Scura (In arrivo)</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Form Actions -->
-            <div class="settings-actions">
-              <button class="btn-secondary">Annulla</button>
-              <button class="btn-primary" style="box-shadow: 0 8px 16px rgba(0, 108, 73, 0.2);">Salva Modifiche</button>
-            </div>
-          </div>
-        </section>
-
       </div>
     </main>
 
-    <!-- Add Lesson Slide-out Panel Backdrop -->
     <div class="panel-backdrop" id="backdrop" onclick="togglePanel(false)"></div>
 
-    <!-- Add Lesson Slide-out Panel -->
     <aside class="slide-panel" id="add-lesson-panel">
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Aggiungi Lezione</h2>
-          <p class="panel-subtitle">Registra i tuoi nuovi progressi di apprendimento</p>
+          <p class="panel-subtitle">Crea una lezione separata con i suoi appunti</p>
         </div>
         <button class="panel-close-btn" onclick="togglePanel(false)">
           <span class="material-symbols-outlined">close</span>
@@ -413,64 +182,50 @@
 
       <div class="panel-body">
         <div class="panel-form-group">
-          <label class="panel-form-label">Argomento</label>
-          <input class="panel-input" placeholder="es. Introduzione a Typescript" type="text" />
+          <label class="panel-form-label" for="lesson-title">Titolo Lezione</label>
+          <input class="panel-input" id="lesson-title" placeholder="es. React - useEffect e fetch" type="text" />
         </div>
 
         <div class="panel-form-group">
-          <label class="panel-form-label">Categoria</label>
+          <label class="panel-form-label" for="lesson-category">Categoria</label>
           <div class="panel-select-wrapper">
-            <select class="panel-select">
-              <option>Sviluppo</option>
-              <option>Design</option>
-              <option>Marketing</option>
-              <option>Business</option>
+            <select class="panel-select" id="lesson-category">
+              <option>Sviluppo Frontend</option>
+              <option>Backend e API</option>
+              <option>UI/UX</option>
+              <option>Tooling</option>
             </select>
             <span class="material-symbols-outlined panel-select-arrow">expand_more</span>
           </div>
         </div>
 
         <div class="panel-form-group">
-          <label class="panel-form-label">Risorse (PDF, Immagini)</label>
-          <div class="upload-area">
-            <div class="upload-icon-container">
-              <span class="material-symbols-outlined">upload_file</span>
-            </div>
-            <p class="upload-title">Clicca o trascina i file qui per caricarli</p>
-            <p class="upload-subtitle">Dimensione massima file 50MB</p>
-          </div>
+          <label class="panel-form-label" for="lesson-tags">Tag</label>
+          <input class="panel-input" id="lesson-tags" placeholder="es. react, hooks, api" type="text" />
         </div>
 
         <div class="panel-form-group">
-          <label class="panel-form-label">Link</label>
-          <div class="input-link-wrapper">
-            <span class="material-symbols-outlined input-link-icon">link</span>
-            <input class="panel-input input-link" placeholder="https://youtube.com/..." type="url" />
-          </div>
+          <label class="panel-form-label" for="lesson-notes">Appunti della lezione</label>
+          <textarea class="panel-textarea" id="lesson-notes"
+            placeholder="Scrivi gli appunti della singola lezione..." rows="6"></textarea>
         </div>
 
         <div class="panel-form-group">
-          <label class="panel-form-label">Descrizione</label>
-          <textarea class="panel-textarea" placeholder="Scrivi un breve riassunto di ciò che hai imparato..."
-            rows="4"></textarea>
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label">Autovalutazione</label>
-          <div class="star-rating">
+          <label class="panel-form-label">Importanza</label>
+          <div class="star-rating" id="importance-rating">
             <span class="material-symbols-outlined star active" data-index="1">star</span>
             <span class="material-symbols-outlined star active" data-index="2">star</span>
             <span class="material-symbols-outlined star active" data-index="3">star</span>
-            <span class="material-symbols-outlined star active" data-index="4">star</span>
+            <span class="material-symbols-outlined star" data-index="4">star</span>
             <span class="material-symbols-outlined star" data-index="5">star</span>
-            <span class="rating-text">4/5 Comprensione</span>
+            <span class="rating-text" id="rating-text">3/5 Importanza</span>
           </div>
         </div>
       </div>
 
       <div class="panel-footer">
         <button class="btn-secondary" onclick="togglePanel(false)">Annulla</button>
-        <button class="btn-primary">Salva Lezione</button>
+        <button class="btn-primary" id="save-lesson-btn">Salva Lezione</button>
       </div>
     </aside>
   </div>
