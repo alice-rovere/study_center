@@ -1,10 +1,17 @@
-/**
+﻿/**
  * Lessons rendering and lesson CRUD operations.
  */
 (function initDashboardLessons(globalScope) {
   const { escapeHtml } = globalScope.StudyCommon;
-  const { UI_PREFS_KEY, getState, saveLessons, saveUiPrefs, getFilteredLessons, resetState } =
-    globalScope.DashboardStorage;
+  const {
+    UI_PREFS_KEY,
+    getState,
+    saveLessons,
+    saveSharedKnowledge,
+    saveUiPrefs,
+    getFilteredLessons,
+    resetState,
+  } = globalScope.DashboardStorage;
 
   const SCHEDULE_START = new Date(2026, 5, 30);
   const SCHEDULE_END = new Date(2026, 11, 31);
@@ -24,6 +31,7 @@
     'Novembre',
     'Dicembre',
   ];
+  let editingLessonId = null;
 
   function toIsoDateLocal(date) {
     const year = date.getFullYear();
@@ -82,7 +90,6 @@
                 isoDate,
                 dateLabel: `${weekday} ${day}`,
                 title: lesson.lessonTitle,
-                category: lesson.category,
                 lessonId: lesson.lessonId,
                 planned: false,
               });
@@ -161,38 +168,41 @@
       .join('');
   }
 
+  function setPanelMode(isEditing) {
+    const panelTitle = document.getElementById('lesson-panel-title');
+    const saveButton = document.getElementById('save-lesson-btn');
+    if (panelTitle) panelTitle.textContent = isEditing ? 'Modifica Lezione' : 'Aggiungi Lezione';
+    if (saveButton) saveButton.textContent = isEditing ? 'Salva Modifiche' : 'Salva Lezione';
+  }
+
+  function openLessonPanel() {
+    editingLessonId = null;
+    clearForm();
+    setPanelMode(false);
+    globalScope.DashboardNav.togglePanel(true);
+  }
+
+  function closeLessonPanel() {
+    editingLessonId = null;
+    clearForm();
+    setPanelMode(false);
+    globalScope.DashboardNav.togglePanel(false);
+  }
+
   function editLesson(lessonId) {
     const state = getState();
     const target = state.lessons.find((lesson) => lesson.lessonId === lessonId);
     if (!target) return;
 
-    const nextTitle = prompt('Nuovo titolo lezione:', target.lessonTitle);
-    if (!nextTitle || !nextTitle.trim()) return;
+    editingLessonId = lessonId;
 
-    const nextCategory = prompt('Nuova categoria:', target.category);
-    if (!nextCategory || !nextCategory.trim()) return;
+    const dateInput = document.getElementById('lesson-date');
+    const titleInput = document.getElementById('lesson-title');
+    if (dateInput) dateInput.value = target.lessonDate || '';
+    if (titleInput) titleInput.value = target.lessonTitle || '';
 
-    const nextNotes = prompt('Appunti principali (una riga):', target.notes.join(' | '));
-    if (!nextNotes || !nextNotes.trim()) return;
-
-    state.lessons = state.lessons.map((lesson) =>
-      lesson.lessonId === lessonId
-        ? {
-            ...lesson,
-            lessonTitle: nextTitle.trim(),
-            category: nextCategory.trim(),
-            notes: nextNotes
-              .split('|')
-              .map((n) => n.trim())
-              .filter(Boolean),
-            updatedAt: new Date().toISOString(),
-          }
-        : lesson
-    );
-
-    saveLessons();
-    globalScope.DashboardShared.renderSharedSections();
-    renderLessons();
+    setPanelMode(true);
+    globalScope.DashboardNav.togglePanel(true);
   }
 
   function deleteLesson(lessonId) {
@@ -219,6 +229,7 @@
 
     localStorage.removeItem(globalScope.StudyCommon.STORAGE_KEY);
     localStorage.removeItem(globalScope.StudyCommon.SHARED_KEY);
+    localStorage.removeItem(globalScope.StudyCommon.BACKUP_KEY);
     localStorage.removeItem(UI_PREFS_KEY);
     sessionStorage.removeItem('study_active_tab');
 
@@ -228,6 +239,80 @@
     renderLessons();
     syncSortUi();
     globalScope.DashboardNav.togglePanel(false);
+  }
+
+  function exportDataBackup() {
+    const state = getState();
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      source: 'StudyNotes',
+      lessons: state.lessons,
+      sharedKnowledge: state.sharedKnowledge,
+      uiPrefs: { sort: state.currentSort },
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    anchor.href = url;
+    anchor.download = `study-notes-backup-${date}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function requestImportBackup() {
+    const fileInput = document.getElementById('import-backup-input');
+    if (!fileInput) return;
+    fileInput.value = '';
+    fileInput.click();
+  }
+
+  async function importDataBackup(event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+
+    let parsed;
+    try {
+      const raw = await file.text();
+      parsed = JSON.parse(raw);
+    } catch (error) {
+      alert('Backup non valido: impossibile leggere il file JSON.');
+      return;
+    }
+
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.lessons)) {
+      alert('Backup non valido: struttura dati non riconosciuta.');
+      return;
+    }
+
+    const state = getState();
+    const sharedRaw =
+      parsed.sharedKnowledge && typeof parsed.sharedKnowledge === 'object'
+        ? parsed.sharedKnowledge
+        : {};
+
+    state.lessons = parsed.lessons.map((item) =>
+      globalScope.DashboardStorage.normalizeLesson(item)
+    );
+    state.sharedKnowledge = {
+      glossary: Array.isArray(sharedRaw.glossary) ? sharedRaw.glossary : [],
+      qa: Array.isArray(sharedRaw.qa) ? sharedRaw.qa : [],
+      exercises: Array.isArray(sharedRaw.exercises) ? sharedRaw.exercises : [],
+    };
+    state.currentSort = parsed?.uiPrefs?.sort === 'title' ? 'title' : 'recent';
+
+    saveLessons();
+    saveSharedKnowledge();
+    saveUiPrefs();
+
+    globalScope.DashboardShared.renderSharedSections();
+    renderLessons();
+    syncSortUi();
+    alert('Backup importato con successo.');
   }
 
   function getFormValues() {
@@ -248,20 +333,13 @@
     });
   }
 
-  function addLesson() {
+  function addLesson(values) {
     const state = getState();
-    const values = getFormValues();
-    if (!values.lessonDate || !values.title) {
-      alert('Inserisci almeno data lezione e titolo.');
-      return;
-    }
-
     const now = new Date().toISOString();
     const lesson = {
       lessonId: crypto.randomUUID(),
       lessonDate: values.lessonDate,
       lessonTitle: values.title,
-      category: '',
       slideLink: '',
       slideFileName: '',
       slideFileDataUrl: '',
@@ -283,10 +361,46 @@
     saveLessons();
     globalScope.DashboardShared.renderSharedSections();
     renderLessons();
-    clearForm();
-    globalScope.DashboardNav.togglePanel(false);
+    closeLessonPanel();
 
     window.location.href = `dettaglio.html?lessonId=${encodeURIComponent(lesson.lessonId)}`;
+  }
+
+  function updateLesson(lessonId, values) {
+    const state = getState();
+    const target = state.lessons.find((lesson) => lesson.lessonId === lessonId);
+    if (!target) return;
+
+    state.lessons = state.lessons.map((lesson) =>
+      lesson.lessonId === lessonId
+        ? {
+            ...lesson,
+            lessonDate: values.lessonDate,
+            lessonTitle: values.title,
+            updatedAt: new Date().toISOString(),
+          }
+        : lesson
+    );
+
+    saveLessons();
+    globalScope.DashboardShared.renderSharedSections();
+    renderLessons();
+    closeLessonPanel();
+  }
+
+  function submitLessonForm() {
+    const values = getFormValues();
+    if (!values.lessonDate || !values.title) {
+      alert('Inserisci almeno data lezione e titolo.');
+      return;
+    }
+
+    if (editingLessonId) {
+      updateLesson(editingLessonId, values);
+      return;
+    }
+
+    addLesson(values);
   }
 
   function setupSortButtons() {
@@ -319,11 +433,22 @@
     deleteLesson,
     resetLocalData,
     addLesson,
+    submitLessonForm,
     setupSortButtons,
     syncSortUi,
+    openLessonPanel,
+    closeLessonPanel,
+    exportDataBackup,
+    requestImportBackup,
+    importDataBackup,
   };
 
   globalScope.editLesson = editLesson;
   globalScope.deleteLesson = deleteLesson;
   globalScope.resetLocalData = resetLocalData;
+  globalScope.openLessonPanel = openLessonPanel;
+  globalScope.closeLessonPanel = closeLessonPanel;
+  globalScope.exportDataBackup = exportDataBackup;
+  globalScope.requestImportBackup = requestImportBackup;
+  globalScope.importDataBackup = importDataBackup;
 })(window);

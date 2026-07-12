@@ -2,7 +2,8 @@
  * StudyNotes Lesson Detail Operations
  */
 
-const { STORAGE_KEY, SHARED_KEY, formatLessonDate, escapeHtml } = window.StudyCommon;
+const { STORAGE_KEY, SHARED_KEY, formatLessonDate, escapeHtml, saveBackupSnapshot } =
+  window.StudyCommon;
 let lesson = null;
 
 function isLessonCompleted() {
@@ -28,6 +29,7 @@ function loadLessons() {
 
 function saveLessons(lessons) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons));
+  saveBackupSnapshot({ lessons });
 }
 
 function loadSharedKnowledge() {
@@ -50,6 +52,7 @@ function loadSharedKnowledge() {
 
 function saveSharedKnowledge(shared) {
   localStorage.setItem(SHARED_KEY, JSON.stringify(shared));
+  saveBackupSnapshot({ sharedKnowledge: shared });
 }
 
 function statusFromCompleteness(isComplete) {

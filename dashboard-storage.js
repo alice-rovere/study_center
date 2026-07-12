@@ -2,8 +2,8 @@
  * Dashboard state, persistence and normalization helpers.
  */
 (function initDashboardStorage(globalScope) {
-  const UI_PREFS_KEY = 'study_ui_prefs_v1';
-  const { STORAGE_KEY, SHARED_KEY, createId } = globalScope.StudyCommon;
+  const { UI_PREFS_KEY, STORAGE_KEY, SHARED_KEY, createId, saveBackupSnapshot } =
+    globalScope.StudyCommon;
 
   const state = {
     lessons: [],
@@ -112,7 +112,6 @@
       lessonId,
       lessonDate: raw.lessonDate || '',
       lessonTitle: raw.lessonTitle || 'Lezione senza titolo',
-      category: raw.category || '',
       slideLink: raw.slideLink || '',
       slideFileName: raw.slideFileName || '',
       slideFileDataUrl: raw.slideFileDataUrl || '',
@@ -156,6 +155,11 @@
 
   function saveLessons() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.lessons));
+    saveBackupSnapshot({
+      lessons: state.lessons,
+      sharedKnowledge: state.sharedKnowledge,
+      uiPrefs: { sort: state.currentSort },
+    });
   }
 
   function loadSharedKnowledge() {
@@ -176,6 +180,11 @@
 
   function saveSharedKnowledge() {
     localStorage.setItem(SHARED_KEY, JSON.stringify(state.sharedKnowledge));
+    saveBackupSnapshot({
+      lessons: state.lessons,
+      sharedKnowledge: state.sharedKnowledge,
+      uiPrefs: { sort: state.currentSort },
+    });
   }
 
   function loadUiPrefs() {
@@ -197,6 +206,11 @@
         sort: state.currentSort,
       })
     );
+    saveBackupSnapshot({
+      lessons: state.lessons,
+      sharedKnowledge: state.sharedKnowledge,
+      uiPrefs: { sort: state.currentSort },
+    });
   }
 
   function getFilteredLessons() {
@@ -204,8 +218,6 @@
 
     if (state.currentSort === 'title') {
       filtered.sort((a, b) => a.lessonTitle.localeCompare(b.lessonTitle, 'it'));
-    } else if (state.currentSort === 'category') {
-      filtered.sort((a, b) => a.category.localeCompare(b.category, 'it'));
     } else {
       filtered.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     }

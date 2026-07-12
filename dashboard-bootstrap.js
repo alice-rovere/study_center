@@ -3,6 +3,8 @@
  */
 (function initDashboardBootstrap(globalScope) {
   document.addEventListener('DOMContentLoaded', () => {
+    globalScope.StudyCommon.restoreFromBackupIfNeeded();
+
     globalScope.DashboardStorage.loadLessons();
     globalScope.DashboardStorage.loadSharedKnowledge();
     globalScope.DashboardStorage.loadUiPrefs();
@@ -11,11 +13,23 @@
     globalScope.DashboardShared.setupSharedForms();
 
     document.getElementById('save-lesson-btn')?.addEventListener('click', () => {
-      globalScope.DashboardLessons.addLesson();
+      globalScope.DashboardLessons.submitLessonForm();
     });
 
     document.getElementById('reset-data-btn')?.addEventListener('click', () => {
       globalScope.DashboardLessons.resetLocalData();
+    });
+
+    document.getElementById('export-backup-btn')?.addEventListener('click', () => {
+      globalScope.DashboardLessons.exportDataBackup();
+    });
+
+    document.getElementById('import-backup-btn')?.addEventListener('click', () => {
+      globalScope.DashboardLessons.requestImportBackup();
+    });
+
+    document.getElementById('import-backup-input')?.addEventListener('change', (event) => {
+      globalScope.DashboardLessons.importDataBackup(event);
     });
 
     const activeTab = sessionStorage.getItem('study_active_tab') || 'Notes';

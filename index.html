@@ -24,7 +24,7 @@
           </div>
           <div>
             <h1 class="brand-title">StudyNotes</h1>
-            <p class="brand-subtitle">Lezioni Separate</p>
+            <p class="brand-subtitle">Lezioni e Note</p>
           </div>
         </div>
 
@@ -52,10 +52,19 @@
         </nav>
 
         <div class="sidebar-footer">
-          <button class="sidebar-action-btn" onclick="togglePanel(true)">
+          <button class="sidebar-action-btn" onclick="openLessonPanel()">
             <span class="material-symbols-outlined">add</span>
             Aggiungi Lezione
           </button>
+          <button class="sidebar-action-btn" id="export-backup-btn" type="button">
+            <span class="material-symbols-outlined">download</span>
+            Esporta backup
+          </button>
+          <button class="sidebar-action-btn" id="import-backup-btn" type="button">
+            <span class="material-symbols-outlined">upload_file</span>
+            Importa backup
+          </button>
+          <input id="import-backup-input" type="file" accept="application/json" hidden />
           <button class="sidebar-reset-btn" id="reset-data-btn" type="button">
             <span class="material-symbols-outlined">delete_sweep</span>
             Reset dati locali
@@ -287,17 +296,17 @@
         </div>
       </main>
 
-      <div class="panel-backdrop" id="backdrop" onclick="togglePanel(false)"></div>
+      <div class="panel-backdrop" id="backdrop" onclick="closeLessonPanel()"></div>
 
       <aside class="slide-panel" id="add-lesson-panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Aggiungi Lezione</h2>
+            <h2 class="panel-title" id="lesson-panel-title">Aggiungi Lezione</h2>
             <p class="panel-subtitle">
               Inserisci data e titolo, poi completi tutto nella pagina dettaglio.
             </p>
           </div>
-          <button class="panel-close-btn" onclick="togglePanel(false)">
+          <button class="panel-close-btn" onclick="closeLessonPanel()">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
@@ -320,7 +329,7 @@
         </div>
 
         <div class="panel-footer">
-          <button class="btn-secondary" onclick="togglePanel(false)">Annulla</button>
+          <button class="btn-secondary" onclick="closeLessonPanel()">Annulla</button>
           <button class="btn-primary" id="save-lesson-btn">Salva Lezione</button>
         </div>
       </aside>
