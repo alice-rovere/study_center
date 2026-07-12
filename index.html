@@ -1,269 +1,332 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>StudyNotes - Lezioni Web Dev</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link href="style.css" rel="stylesheet" />
+  </head>
 
-<head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>StudyNotes - Lezioni Web Dev</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-    rel="stylesheet" />
-  <link href="style.css" rel="stylesheet" />
-</head>
-
-<body>
-  <div class="page-wrapper">
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-icon">
-          <span class="material-symbols-outlined">note</span>
-        </div>
-        <div>
-          <h1 class="brand-title">StudyNotes</h1>
-          <p class="brand-subtitle">Lezioni Separate</p>
-        </div>
-      </div>
-
-      <nav class="sidebar-nav">
-        <a class="nav-item active" id="nav-Notes" onclick="switchTab('Notes')">
-          <span class="material-symbols-outlined">description</span>
-          <span>Lezioni</span>
-        </a>
-        <a class="nav-item" id="nav-Glossary" onclick="switchTab('Glossary')">
-          <span class="material-symbols-outlined">menu_book</span>
-          <span>Glossario</span>
-        </a>
-        <a class="nav-item" id="nav-QA" onclick="switchTab('QA')">
-          <span class="material-symbols-outlined">question_answer</span>
-          <span>Q&A</span>
-        </a>
-        <a class="nav-item" id="nav-Exercises" onclick="switchTab('Exercises')">
-          <span class="material-symbols-outlined">exercise</span>
-          <span>Esercizi</span>
-        </a>
-        <a class="nav-item" id="nav-Categories" onclick="switchTab('Categories')">
-          <span class="material-symbols-outlined">folder_open</span>
-          <span>Categorie</span>
-        </a>
-        <a class="nav-item" id="nav-Links" onclick="switchTab('Links')">
-          <span class="material-symbols-outlined">link</span>
-          <span>Link Utili</span>
-        </a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <button class="sidebar-action-btn" onclick="togglePanel(true)">
-          <span class="material-symbols-outlined">add</span>
-          Aggiungi Lezione
-        </button>
-        <button class="sidebar-reset-btn" id="reset-data-btn" type="button">
-          <span class="material-symbols-outlined">delete_sweep</span>
-          Reset dati locali
-        </button>
-      </div>
-    </aside>
-
-    <main class="main-workspace">
-
-
-      <div class="content-canvas" id="content-canvas">
-        <section class="notes-section" id="section-Notes">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Calendario Lezioni 2026</h2>
-            </div>
+  <body>
+    <div class="page-wrapper">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">
+            <span class="material-symbols-outlined">note</span>
           </div>
-
-          <div class="filters-bar">
-            <div class="filters-chips" id="category-filters"></div>
+          <div>
+            <h1 class="brand-title">StudyNotes</h1>
+            <p class="brand-subtitle">Lezioni Separate</p>
           </div>
-
-          <div class="resource-grid" id="lessons-list"></div>
-
-          <div class="card" id="lessons-empty-state" style="padding: 32px; text-align: center; display: none;">
-            <h3 class="resource-title" style="font-size: 20px;">Nessuna lezione disponibile</h3>
-            <p class="resource-meta" style="margin-top: 8px; margin-bottom: 0;">Inizia con il pulsante Aggiungi Lezione.</p>
-          </div>
-        </section>
-
-
-          <div class="resource-grid" id="categories-list"></div>
-        </section>
-
-        <section class="resources-section hidden" id="section-Glossary">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Glossario Condiviso</h2>
-              <p class="section-subtitle">Termini inseriti dalle lezioni e manualmente</p>
-            </div>
-          </div>
-
-          <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr;">
-            <div class="card resource-card">
-              <h3 class="resource-title">Nuovo termine</h3>
-              <div class="panel-form-group" style="margin-top: 16px;">
-                <input class="panel-input" id="manual-glossary-term" placeholder="Termine" type="text" />
-              </div>
-              <div class="panel-form-group" style="margin-top: 12px;">
-                <textarea class="panel-textarea" id="manual-glossary-definition" placeholder="Definizione" rows="4"></textarea>
-              </div>
-              <button class="btn-primary" id="add-manual-glossary-btn" style="margin-top: 16px;" type="button">
-                <span class="material-symbols-outlined">add</span>
-                Aggiungi termine
-              </button>
-            </div>
-
-            <div class="card detail-card-inner">
-              <div class="prose-block" id="shared-glossary-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="resources-section hidden" id="section-QA">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Q&A Condiviso</h2>
-              <p class="section-subtitle">Domande e risposte da tutte le lezioni</p>
-            </div>
-          </div>
-
-          <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr;">
-            <div class="card resource-card">
-              <h3 class="resource-title">Nuova Q&A</h3>
-              <div class="panel-form-group" style="margin-top: 16px;">
-                <textarea class="panel-textarea" id="manual-qa-question" placeholder="Domanda" rows="3"></textarea>
-              </div>
-              <div class="panel-form-group" style="margin-top: 12px;">
-                <textarea class="panel-textarea" id="manual-qa-answer" placeholder="Risposta" rows="4"></textarea>
-              </div>
-              <button class="btn-primary" id="add-manual-qa-btn" style="margin-top: 16px;" type="button">
-                <span class="material-symbols-outlined">add</span>
-                Aggiungi Q&A
-              </button>
-            </div>
-
-            <div class="card detail-card-inner">
-              <div class="prose-block" id="shared-qa-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="resources-section hidden" id="section-Exercises">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Esercizi Condivisi</h2>
-              <p class="section-subtitle">Consegne e soluzioni GitHub aggregate</p>
-            </div>
-          </div>
-
-          <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr;">
-            <div class="card resource-card">
-              <h3 class="resource-title">Nuovo esercizio</h3>
-              <div class="panel-form-group" style="margin-top: 16px;">
-                <textarea class="panel-textarea" id="manual-exercise-delivery" placeholder="Consegna esercizio" rows="4"></textarea>
-              </div>
-              <div class="panel-form-group" style="margin-top: 12px;">
-                <input class="panel-input" id="manual-exercise-link" placeholder="https://github.com/..." type="url" />
-              </div>
-              <button class="btn-primary" id="add-manual-exercise-btn" style="margin-top: 16px;" type="button">
-                <span class="material-symbols-outlined">add</span>
-                Aggiungi esercizio
-              </button>
-            </div>
-
-            <div class="card detail-card-inner">
-              <div class="prose-block" id="shared-exercises-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="links-section hidden" id="section-Links">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Link Utili</h2>
-              <p class="section-subtitle">Riferimenti esterni per il tuo percorso</p>
-            </div>
-          </div>
-
-          <div class="links-grid">
-            <div class="card link-card">
-              <div class="link-header">
-                <span class="link-tag tutorial">Docs</span>
-                <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
-              </div>
-              <h3 class="link-title">MDN Web Docs</h3>
-              <p class="link-description">Documentazione HTML, CSS e JavaScript sempre aggiornata.</p>
-              <a class="link-open-btn" href="https://developer.mozilla.org/" target="_blank" rel="noreferrer noopener">
-                Apri Link
-                <span class="material-symbols-outlined">open_in_new</span>
-              </a>
-            </div>
-
-            <div class="card link-card">
-              <div class="link-header">
-                <span class="link-tag inspiration">Community</span>
-                <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
-              </div>
-              <h3 class="link-title">Stack Overflow</h3>
-              <p class="link-description">Q&A tecnica per dubbi specifici durante lo studio.</p>
-              <a class="link-open-btn" href="https://stackoverflow.com/" target="_blank" rel="noreferrer noopener">
-                Apri Link
-                <span class="material-symbols-outlined">open_in_new</span>
-              </a>
-            </div>
-
-            <div class="card link-card">
-              <div class="link-header">
-                <span class="link-tag tool">Tool</span>
-                <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
-              </div>
-              <h3 class="link-title">Can I Use</h3>
-              <p class="link-description">Compatibilita browser per feature CSS e JavaScript.</p>
-              <a class="link-open-btn" href="https://caniuse.com/" target="_blank" rel="noreferrer noopener">
-                Apri Link
-                <span class="material-symbols-outlined">open_in_new</span>
-              </a>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <div class="panel-backdrop" id="backdrop" onclick="togglePanel(false)"></div>
-
-    <aside class="slide-panel" id="add-lesson-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Aggiungi Lezione</h2>
-          <p class="panel-subtitle">Inserisci data e titolo, poi completi tutto nella pagina dettaglio.</p>
-        </div>
-        <button class="panel-close-btn" onclick="togglePanel(false)">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-
-      <div class="panel-body">
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-date">Data Lezione</label>
-          <input class="panel-input" id="lesson-date" type="date" />
         </div>
 
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-title">Titolo Lezione</label>
-          <input class="panel-input" id="lesson-title" placeholder="es. React - useEffect e fetch" type="text" />
+        <nav class="sidebar-nav">
+          <a class="nav-item active" id="nav-Notes" onclick="switchTab('Notes')">
+            <span class="material-symbols-outlined">description</span>
+            <span>Lezioni</span>
+          </a>
+          <a class="nav-item" id="nav-Glossary" onclick="switchTab('Glossary')">
+            <span class="material-symbols-outlined">menu_book</span>
+            <span>Glossario</span>
+          </a>
+          <a class="nav-item" id="nav-QA" onclick="switchTab('QA')">
+            <span class="material-symbols-outlined">question_answer</span>
+            <span>Q&A</span>
+          </a>
+          <a class="nav-item" id="nav-Exercises" onclick="switchTab('Exercises')">
+            <span class="material-symbols-outlined">exercise</span>
+            <span>Esercizi</span>
+          </a>
+          <a class="nav-item" id="nav-Links" onclick="switchTab('Links')">
+            <span class="material-symbols-outlined">link</span>
+            <span>Link Utili</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="sidebar-action-btn" onclick="togglePanel(true)">
+            <span class="material-symbols-outlined">add</span>
+            Aggiungi Lezione
+          </button>
+          <button class="sidebar-reset-btn" id="reset-data-btn" type="button">
+            <span class="material-symbols-outlined">delete_sweep</span>
+            Reset dati locali
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-workspace">
+        <div class="content-canvas" id="content-canvas">
+          <section class="notes-section" id="section-Notes">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Calendario Lezioni 2026</h2>
+              </div>
+            </div>
+
+            <div class="resource-grid" id="lessons-list"></div>
+
+            <div
+              class="card"
+              id="lessons-empty-state"
+              style="padding: 32px; text-align: center; display: none"
+            >
+              <h3 class="resource-title" style="font-size: 20px">Nessuna lezione disponibile</h3>
+              <p class="resource-meta" style="margin-top: 8px; margin-bottom: 0">
+                Inizia con il pulsante Aggiungi Lezione.
+              </p>
+            </div>
+          </section>
+
+          <section class="resources-section hidden" id="section-Glossary">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Glossario Condiviso</h2>
+                <p class="section-subtitle">Termini inseriti dalle lezioni e manualmente</p>
+              </div>
+            </div>
+
+            <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr">
+              <div class="card resource-card">
+                <h3 class="resource-title">Nuovo termine</h3>
+                <div class="panel-form-group" style="margin-top: 16px">
+                  <input
+                    class="panel-input"
+                    id="manual-glossary-term"
+                    placeholder="Termine"
+                    type="text"
+                  />
+                </div>
+                <div class="panel-form-group" style="margin-top: 12px">
+                  <textarea
+                    class="panel-textarea"
+                    id="manual-glossary-definition"
+                    placeholder="Definizione"
+                    rows="4"
+                  ></textarea>
+                </div>
+                <button
+                  class="btn-primary"
+                  id="add-manual-glossary-btn"
+                  style="margin-top: 16px"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined">add</span>
+                  Aggiungi termine
+                </button>
+              </div>
+
+              <div class="card detail-card-inner">
+                <div class="prose-block" id="shared-glossary-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="resources-section hidden" id="section-QA">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Q&A Condiviso</h2>
+                <p class="section-subtitle">Domande e risposte da tutte le lezioni</p>
+              </div>
+            </div>
+
+            <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr">
+              <div class="card resource-card">
+                <h3 class="resource-title">Nuova Q&A</h3>
+                <div class="panel-form-group" style="margin-top: 16px">
+                  <textarea
+                    class="panel-textarea"
+                    id="manual-qa-question"
+                    placeholder="Domanda"
+                    rows="3"
+                  ></textarea>
+                </div>
+                <div class="panel-form-group" style="margin-top: 12px">
+                  <textarea
+                    class="panel-textarea"
+                    id="manual-qa-answer"
+                    placeholder="Risposta"
+                    rows="4"
+                  ></textarea>
+                </div>
+                <button
+                  class="btn-primary"
+                  id="add-manual-qa-btn"
+                  style="margin-top: 16px"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined">add</span>
+                  Aggiungi Q&A
+                </button>
+              </div>
+
+              <div class="card detail-card-inner">
+                <div class="prose-block" id="shared-qa-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="resources-section hidden" id="section-Exercises">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Esercizi Condivisi</h2>
+                <p class="section-subtitle">Consegne e soluzioni GitHub aggregate</p>
+              </div>
+            </div>
+
+            <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr">
+              <div class="card resource-card">
+                <h3 class="resource-title">Nuovo esercizio</h3>
+                <div class="panel-form-group" style="margin-top: 16px">
+                  <textarea
+                    class="panel-textarea"
+                    id="manual-exercise-delivery"
+                    placeholder="Consegna esercizio"
+                    rows="4"
+                  ></textarea>
+                </div>
+                <div class="panel-form-group" style="margin-top: 12px">
+                  <input
+                    class="panel-input"
+                    id="manual-exercise-link"
+                    placeholder="https://github.com/..."
+                    type="url"
+                  />
+                </div>
+                <button
+                  class="btn-primary"
+                  id="add-manual-exercise-btn"
+                  style="margin-top: 16px"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined">add</span>
+                  Aggiungi esercizio
+                </button>
+              </div>
+
+              <div class="card detail-card-inner">
+                <div class="prose-block" id="shared-exercises-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="links-section hidden" id="section-Links">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Link Utili</h2>
+                <p class="section-subtitle">Riferimenti esterni per il tuo percorso</p>
+              </div>
+            </div>
+
+            <div class="links-grid">
+              <div class="card link-card">
+                <div class="link-header">
+                  <span class="link-tag tutorial">Docs</span>
+                  <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
+                </div>
+                <h3 class="link-title">MDN Web Docs</h3>
+                <p class="link-description">
+                  Documentazione HTML, CSS e JavaScript sempre aggiornata.
+                </p>
+                <a
+                  class="link-open-btn"
+                  href="https://developer.mozilla.org/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Apri Link
+                  <span class="material-symbols-outlined">open_in_new</span>
+                </a>
+              </div>
+
+              <div class="card link-card">
+                <div class="link-header">
+                  <span class="link-tag inspiration">Community</span>
+                  <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
+                </div>
+                <h3 class="link-title">Stack Overflow</h3>
+                <p class="link-description">Q&A tecnica per dubbi specifici durante lo studio.</p>
+                <a
+                  class="link-open-btn"
+                  href="https://stackoverflow.com/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Apri Link
+                  <span class="material-symbols-outlined">open_in_new</span>
+                </a>
+              </div>
+
+              <div class="card link-card">
+                <div class="link-header">
+                  <span class="link-tag tool">Tool</span>
+                  <span class="material-symbols-outlined link-bookmark-icon">bookmark</span>
+                </div>
+                <h3 class="link-title">Can I Use</h3>
+                <p class="link-description">Compatibilita browser per feature CSS e JavaScript.</p>
+                <a
+                  class="link-open-btn"
+                  href="https://caniuse.com/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Apri Link
+                  <span class="material-symbols-outlined">open_in_new</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <div class="panel-backdrop" id="backdrop" onclick="togglePanel(false)"></div>
+
+      <aside class="slide-panel" id="add-lesson-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Aggiungi Lezione</h2>
+            <p class="panel-subtitle">
+              Inserisci data e titolo, poi completi tutto nella pagina dettaglio.
+            </p>
+          </div>
+          <button class="panel-close-btn" onclick="togglePanel(false)">
+            <span class="material-symbols-outlined">close</span>
+          </button>
         </div>
 
-      </div>
+        <div class="panel-body">
+          <div class="panel-form-group">
+            <label class="panel-form-label" for="lesson-date">Data Lezione</label>
+            <input class="panel-input" id="lesson-date" type="date" />
+          </div>
 
-      <div class="panel-footer">
-        <button class="btn-secondary" onclick="togglePanel(false)">Annulla</button>
-        <button class="btn-primary" id="save-lesson-btn">Salva Lezione</button>
-      </div>
-    </aside>
-  </div>
+          <div class="panel-form-group">
+            <label class="panel-form-label" for="lesson-title">Titolo Lezione</label>
+            <input
+              class="panel-input"
+              id="lesson-title"
+              placeholder="es. React - useEffect e fetch"
+              type="text"
+            />
+          </div>
+        </div>
 
-  <script src="study-common.js"></script>
-  <script src="dashboard.js"></script>
-</body>
+        <div class="panel-footer">
+          <button class="btn-secondary" onclick="togglePanel(false)">Annulla</button>
+          <button class="btn-primary" id="save-lesson-btn">Salva Lezione</button>
+        </div>
+      </aside>
+    </div>
 
+    <script src="study-common.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
 </html>

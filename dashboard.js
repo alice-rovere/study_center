@@ -7,7 +7,6 @@ const { STORAGE_KEY, SHARED_KEY, createId, formatLessonDate, escapeHtml } = wind
 let lessons = [];
 let sharedKnowledge = { glossary: [], qa: [], exercises: [] };
 let currentSort = 'recent';
-let currentCategory = 'all';
 const SCHEDULE_START = new Date(2026, 5, 30);
 const SCHEDULE_END = new Date(2026, 11, 31);
 const LESSON_WEEK_DAYS = new Set([2, 4, 6]);
@@ -24,7 +23,7 @@ const IT_MONTHS = [
   'Settembre',
   'Ottobre',
   'Novembre',
-  'Dicembre'
+  'Dicembre',
 ];
 
 function togglePanel(open) {
@@ -42,9 +41,9 @@ function togglePanel(open) {
 }
 
 function switchTab(tabName) {
-  const sections = ['Notes', 'Glossary', 'QA', 'Exercises', 'Categories', 'Links'];
+  const sections = ['Notes', 'Glossary', 'QA', 'Exercises', 'Links'];
 
-  sections.forEach(sec => {
+  sections.forEach((sec) => {
     const secEl = document.getElementById('section-' + sec);
     if (secEl) secEl.classList.add('hidden');
   });
@@ -52,7 +51,7 @@ function switchTab(tabName) {
   const targetSec = document.getElementById('section-' + tabName);
   if (targetSec) targetSec.classList.remove('hidden');
 
-  sections.forEach(sec => {
+  sections.forEach((sec) => {
     const navEl = document.getElementById('nav-' + sec);
     if (navEl) navEl.classList.remove('active');
   });
@@ -81,7 +80,7 @@ function createMonthBuckets() {
       key: `2026-${String(month + 1).padStart(2, '0')}`,
       title: IT_MONTHS[month],
       entries: [],
-      lessonCount: 0
+      lessonCount: 0,
     });
   }
   return buckets;
@@ -101,7 +100,11 @@ function getMonthlySchedule(lessonData) {
     return acc;
   }, {});
 
-  const current = new Date(SCHEDULE_START.getFullYear(), SCHEDULE_START.getMonth(), SCHEDULE_START.getDate());
+  const current = new Date(
+    SCHEDULE_START.getFullYear(),
+    SCHEDULE_START.getMonth(),
+    SCHEDULE_START.getDate()
+  );
 
   while (current <= SCHEDULE_END) {
     if (LESSON_WEEK_DAYS.has(current.getDay())) {
@@ -115,14 +118,14 @@ function getMonthlySchedule(lessonData) {
         const realLessons = lessonByDate[isoDate] || [];
 
         if (realLessons.length > 0) {
-          realLessons.forEach(lesson => {
+          realLessons.forEach((lesson) => {
             monthBucket.entries.push({
               isoDate,
               dateLabel: `${weekday} ${day}`,
               title: lesson.lessonTitle,
               category: lesson.category,
               lessonId: lesson.lessonId,
-              planned: false
+              planned: false,
             });
             monthBucket.lessonCount += 1;
           });
@@ -160,7 +163,7 @@ function normalizeShared(raw) {
   return {
     glossary: Array.isArray(data.glossary) ? data.glossary : [],
     qa: Array.isArray(data.qa) ? data.qa : [],
-    exercises: Array.isArray(data.exercises) ? data.exercises : []
+    exercises: Array.isArray(data.exercises) ? data.exercises : [],
   };
 }
 
@@ -191,10 +194,8 @@ function loadUiPrefs() {
   try {
     const prefs = JSON.parse(raw);
     if (prefs.sort) currentSort = prefs.sort;
-    if (prefs.category) currentCategory = prefs.category;
   } catch (error) {
     currentSort = 'recent';
-    currentCategory = 'all';
   }
 }
 
@@ -203,7 +204,6 @@ function saveUiPrefs() {
     UI_PREFS_KEY,
     JSON.stringify({
       sort: currentSort,
-      category: currentCategory
     })
   );
 }
@@ -213,7 +213,7 @@ function formatDate(dateIso) {
   return date.toLocaleDateString('it-IT', {
     day: '2-digit',
     month: 'short',
-    year: 'numeric'
+    year: 'numeric',
   });
 }
 
@@ -236,7 +236,7 @@ function normalizeGlossaryEntry(raw, source = 'Manuale', sourceLessonId = '') {
     sourceLessonId: raw?.sourceLessonId || sourceLessonId || '',
     sourceLessonTitle: raw?.sourceLessonTitle || '',
     status: raw?.status || entryStatus(!isEmptyValue(term) && !isEmptyValue(definition)),
-    updatedAt: raw?.updatedAt || new Date().toISOString()
+    updatedAt: raw?.updatedAt || new Date().toISOString(),
   };
 }
 
@@ -251,7 +251,7 @@ function normalizeQaEntry(raw, source = 'Manuale', sourceLessonId = '') {
     sourceLessonId: raw?.sourceLessonId || sourceLessonId || '',
     sourceLessonTitle: raw?.sourceLessonTitle || '',
     status: raw?.status || entryStatus(!isEmptyValue(question) && !isEmptyValue(answer)),
-    updatedAt: raw?.updatedAt || new Date().toISOString()
+    updatedAt: raw?.updatedAt || new Date().toISOString(),
   };
 }
 
@@ -266,7 +266,7 @@ function normalizeExerciseEntry(raw, source = 'Manuale', sourceLessonId = '') {
     sourceLessonId: raw?.sourceLessonId || sourceLessonId || '',
     sourceLessonTitle: raw?.sourceLessonTitle || '',
     status: raw?.status || entryStatus(!isEmptyValue(delivery) && !isEmptyValue(githubLink)),
-    updatedAt: raw?.updatedAt || new Date().toISOString()
+    updatedAt: raw?.updatedAt || new Date().toISOString(),
   };
 }
 
@@ -277,49 +277,56 @@ function normalizeLesson(raw) {
     lessonId,
     lessonDate: raw.lessonDate || '',
     lessonTitle: raw.lessonTitle || 'Lezione senza titolo',
-    category: raw.category || 'Generale',
     slideLink: raw.slideLink || '',
     slideFileName: raw.slideFileName || '',
     slideFileDataUrl: raw.slideFileDataUrl || '',
     transcriptionText: raw.transcriptionText || '',
-    questionsAnswers: Array.isArray(raw.questionsAnswers) ? raw.questionsAnswers.map(item => normalizeQaEntry(item, 'Lezione', lessonId)) : [],
-    glossary: Array.isArray(raw.glossary) ? raw.glossary.map(item => normalizeGlossaryEntry(item, 'Lezione', lessonId)) : [],
-    exercises: Array.isArray(raw.exercises) ? raw.exercises.map(item => normalizeExerciseEntry(item, 'Lezione', lessonId)) : [],
+    questionsAnswers: Array.isArray(raw.questionsAnswers)
+      ? raw.questionsAnswers.map((item) => normalizeQaEntry(item, 'Lezione', lessonId))
+      : [],
+    glossary: Array.isArray(raw.glossary)
+      ? raw.glossary.map((item) => normalizeGlossaryEntry(item, 'Lezione', lessonId))
+      : [],
+    exercises: Array.isArray(raw.exercises)
+      ? raw.exercises.map((item) => normalizeExerciseEntry(item, 'Lezione', lessonId))
+      : [],
     deepLinks: Array.isArray(raw.deepLinks) ? raw.deepLinks : [],
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     importance: Number(raw.importance) || 3,
     notes: Array.isArray(raw.notes) ? raw.notes : [],
     isCompleted,
-    completedAt: isCompleted ? String(raw?.completedAt || raw?.updatedAt || new Date().toISOString()) : '',
+    completedAt: isCompleted
+      ? String(raw?.completedAt || raw?.updatedAt || new Date().toISOString())
+      : '',
     createdAt: raw.createdAt || new Date().toISOString(),
-    updatedAt: raw.updatedAt || new Date().toISOString()
+    updatedAt: raw.updatedAt || new Date().toISOString(),
   };
 }
 
 function parsePairs(textValue) {
   return textValue
     .split('\n')
-    .map(line => line.trim())
+    .map((line) => line.trim())
     .filter(Boolean)
-    .map(line => {
+    .map((line) => {
       const [left, ...rest] = line.split('|');
       return {
         left: (left || '').trim(),
-        right: rest.join('|').trim()
+        right: rest.join('|').trim(),
       };
     })
-    .filter(item => item.left || item.right);
+    .filter((item) => item.left || item.right);
 }
 
 function parseLines(textValue) {
   return textValue
     .split('\n')
-    .map(line => line.trim())
+    .map((line) => line.trim())
     .filter(Boolean);
 }
 
 function readTextFile(fileInput) {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const file = fileInput?.files?.[0];
     if (!file) {
       resolve('');
@@ -337,10 +344,6 @@ function readTextFile(fileInput) {
 
 function getFilteredLessons() {
   let filtered = [...lessons];
-
-  if (currentCategory !== 'all') {
-    filtered = filtered.filter(lesson => lesson.category === currentCategory);
-  }
 
   if (currentSort === 'title') {
     filtered.sort((a, b) => a.lessonTitle.localeCompare(b.lessonTitle, 'it'));
@@ -365,19 +368,20 @@ function renderLessons() {
 
   list.innerHTML = months
     .map(
-      month => `
+      (month) => `
       <article class="card month-card" data-month="${month.key}">
         <div class="month-card-header">
           <h3 class="month-title">${escapeHtml(month.title)}</h3>
           <span class="month-counter">${month.lessonCount} lezioni inserite</span>
         </div>
         <ul class="month-lesson-list">
-          ${month.entries.length === 0
-            ? '<li class="month-lesson-item"><div class="month-lesson-main"><div class="month-lesson-copy"><p class="month-lesson-title">Nessuna lezione salvata</p></div></div></li>'
-            : month.entries
-            .map(entry => {
-              const actionHtml = entry.lessonId
-                ? `
+          ${
+            month.entries.length === 0
+              ? '<li class="month-lesson-item"><div class="month-lesson-main"><div class="month-lesson-copy"><p class="month-lesson-title">Nessuna lezione salvata</p></div></div></li>'
+              : month.entries
+                  .map((entry) => {
+                    const actionHtml = entry.lessonId
+                      ? `
                   <div class="month-lesson-inline-actions" aria-label="Azioni lezione">
                     <a class="month-icon-action" href="dettaglio.html?lessonId=${encodeURIComponent(entry.lessonId)}" title="Apri lezione" aria-label="Apri lezione">
                       <span class="material-symbols-outlined">open_in_new</span>
@@ -390,9 +394,9 @@ function renderLessons() {
                     </button>
                   </div>
                 `
-                : '';
+                      : '';
 
-              return `
+                    return `
                 <li class="month-lesson-item ${entry.planned ? 'planned' : 'saved'}">
                   <div class="month-lesson-main">
                     <span class="month-lesson-date">${escapeHtml(entry.dateLabel)}</span>
@@ -401,13 +405,13 @@ function renderLessons() {
                         <p class="month-lesson-title">${escapeHtml(entry.title)}</p>
                         ${actionHtml}
                       </div>
-                      <p class="month-lesson-meta">${escapeHtml(entry.category)}</p>
                     </div>
                   </div>
                 </li>
               `;
-            })
-            .join('')}
+                  })
+                  .join('')
+          }
         </ul>
       </article>
     `
@@ -415,169 +419,88 @@ function renderLessons() {
     .join('');
 }
 
-function renderCategoryFilters() {
-  const container = document.getElementById('category-filters');
-  if (!container) return;
-
-  const categories = [...new Set(lessons.map(lesson => lesson.category))].sort((a, b) =>
-    a.localeCompare(b, 'it')
-  );
-
-  const chips = [{ value: 'all', label: 'Tutte' }, ...categories.map(cat => ({ value: cat, label: cat }))];
-
-  container.innerHTML = chips
-    .map(
-      chip =>
-        `<button class="chip-btn ${chip.value === currentCategory ? 'active' : ''}" type="button" data-category="${escapeHtml(
-          chip.value
-        )}">${escapeHtml(chip.label)}</button>`
-    )
-    .join('');
-
-  container.querySelectorAll('.chip-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentCategory = btn.dataset.category || 'all';
-      saveUiPrefs();
-      renderCategoryFilters();
-      renderLessons();
-    });
-  });
-}
-
-function renderCategoriesSection() {
-  const container = document.getElementById('categories-list');
-  if (!container) return;
-
-  const map = lessons.reduce((acc, lesson) => {
-    if (!acc[lesson.category]) {
-      acc[lesson.category] = { count: 0, updatedAt: lesson.updatedAt };
-    }
-
-    acc[lesson.category].count += 1;
-    if (new Date(lesson.updatedAt) > new Date(acc[lesson.category].updatedAt)) {
-      acc[lesson.category].updatedAt = lesson.updatedAt;
-    }
-
-    return acc;
-  }, {});
-
-  const categories = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0], 'it'));
-
-  if (categories.length === 0) {
-    container.innerHTML = `
-      <div class="card resource-card">
-        <h3 class="resource-title">Nessuna categoria</h3>
-        <p class="resource-meta">Aggiungi lezioni per generare le categorie in automatico.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = categories
-    .map(([category, details]) => {
-      return `
-        <article class="card resource-card">
-          <div class="resource-header">
-            <div class="resource-icon-container notes">
-              <span class="material-symbols-outlined">folder_open</span>
-            </div>
-            <span class="resource-category-tag">${details.count} lezioni</span>
-          </div>
-          <h3 class="resource-title">${escapeHtml(category)}</h3>
-          <p class="resource-meta">Ultimo aggiornamento: ${formatDate(details.updatedAt)}</p>
-          <button class="btn-secondary category-jump-btn" type="button" data-category="${escapeHtml(category)}">Mostra lezioni</button>
-        </article>
-      `;
-    })
-    .join('');
-
-  container.querySelectorAll('.category-jump-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const category = btn.dataset.category || 'all';
-      filterByCategory(category);
-    });
-  });
-}
-
 function getAggregatedGlossary() {
-  const fromLessons = lessons.flatMap(lesson =>
-    (lesson.glossary || []).map(item => ({
+  const fromLessons = lessons.flatMap((lesson) =>
+    (lesson.glossary || []).map((item) => ({
       id: item.id || createId(),
       term: item.term || '',
       definition: item.definition || '',
       source: item.source || 'Lezione',
       sourceLessonId: lesson.lessonId,
       sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: item.status || entryStatus(!isEmptyValue(item.term))
+      status: item.status || entryStatus(!isEmptyValue(item.term)),
     }))
   );
-  const manual = (sharedKnowledge.glossary || []).map(item => ({
+  const manual = (sharedKnowledge.glossary || []).map((item) => ({
     id: item.id || createId(),
     term: item.term || '',
     definition: item.definition || '',
     source: item.source || 'Manuale',
     sourceLessonId: item.sourceLessonId || '',
     sourceLessonTitle: item.sourceLessonTitle || '',
-    status: item.status || entryStatus(!isEmptyValue(item.term))
+    status: item.status || entryStatus(!isEmptyValue(item.term)),
   }));
-    return [...manual, ...fromLessons].map(item => ({
-      ...item,
-      status: item.status || entryStatus(!isEmptyValue(item.term))
-    }));
+  return [...manual, ...fromLessons].map((item) => ({
+    ...item,
+    status: item.status || entryStatus(!isEmptyValue(item.term)),
+  }));
 }
 
 function getAggregatedQa() {
-  const fromLessons = lessons.flatMap(lesson =>
-    (lesson.questionsAnswers || []).map(item => ({
+  const fromLessons = lessons.flatMap((lesson) =>
+    (lesson.questionsAnswers || []).map((item) => ({
       id: item.id || createId(),
       question: item.question || '',
       answer: item.answer || '',
       source: item.source || 'Lezione',
       sourceLessonId: lesson.lessonId,
       sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: item.status || entryStatus(!isEmptyValue(item.question))
+      status: item.status || entryStatus(!isEmptyValue(item.question)),
     }))
   );
-  const manual = (sharedKnowledge.qa || []).map(item => ({
+  const manual = (sharedKnowledge.qa || []).map((item) => ({
     id: item.id || createId(),
     question: item.question || '',
     answer: item.answer || '',
     source: item.source || 'Manuale',
     sourceLessonId: item.sourceLessonId || '',
     sourceLessonTitle: item.sourceLessonTitle || '',
-    status: item.status || entryStatus(!isEmptyValue(item.question))
+    status: item.status || entryStatus(!isEmptyValue(item.question)),
   }));
-    return [...manual, ...fromLessons].map(item => ({
-      ...item,
-      status: item.status || entryStatus(!isEmptyValue(item.question))
-    }));
+  return [...manual, ...fromLessons].map((item) => ({
+    ...item,
+    status: item.status || entryStatus(!isEmptyValue(item.question)),
+  }));
 }
 
 function getAggregatedExercises() {
-  const fromLessons = lessons.flatMap(lesson =>
-    (lesson.exercises || []).map(item => ({
+  const fromLessons = lessons.flatMap((lesson) =>
+    (lesson.exercises || []).map((item) => ({
       id: item.id || createId(),
       delivery: item.delivery || '',
       githubLink: item.githubLink || '',
       source: item.source || 'Lezione',
       sourceLessonId: lesson.lessonId,
       sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: item.status || entryStatus(!isEmptyValue(item.delivery) || !isEmptyValue(item.githubLink))
+      status:
+        item.status || entryStatus(!isEmptyValue(item.delivery) || !isEmptyValue(item.githubLink)),
     }))
   );
-  const manual = (sharedKnowledge.exercises || []).map(item => ({
+  const manual = (sharedKnowledge.exercises || []).map((item) => ({
     id: item.id || createId(),
     delivery: item.delivery || '',
     githubLink: item.githubLink || '',
     source: item.source || 'Manuale',
     sourceLessonId: item.sourceLessonId || '',
     sourceLessonTitle: item.sourceLessonTitle || '',
-    status: item.status || entryStatus(!isEmptyValue(item.delivery) || !isEmptyValue(item.githubLink))
+    status:
+      item.status || entryStatus(!isEmptyValue(item.delivery) || !isEmptyValue(item.githubLink)),
   }));
-    return [...manual, ...fromLessons].map(item => ({
-      ...item,
-      status: item.status || entryStatus(!isEmptyValue(item.delivery) || !isEmptyValue(item.githubLink))
-    }));
+  return [...manual, ...fromLessons].map((item) => ({
+    ...item,
+    status:
+      item.status || entryStatus(!isEmptyValue(item.delivery) || !isEmptyValue(item.githubLink)),
+  }));
 }
 
 function renderStatusBadge(status) {
@@ -590,7 +513,7 @@ function editSharedEntry(type, id) {
   const collection = sharedKnowledge[type];
   if (!Array.isArray(collection)) return;
 
-  const target = collection.find(item => item.id === id);
+  const target = collection.find((item) => item.id === id);
   if (!target) return;
 
   if (type === 'glossary') {
@@ -637,7 +560,7 @@ function renderSharedSections() {
     const glossary = getAggregatedGlossary();
     glossaryContainer.innerHTML = glossary.length
       ? `<ul class="prose-list">${glossary
-          .map(item => {
+          .map((item) => {
             const canEdit = item.source === 'Manuale';
             return `<li>
               <strong>${escapeHtml(item.term || 'Termine da completare')}</strong>: ${escapeHtml(item.definition || 'Da completare')}
@@ -654,7 +577,7 @@ function renderSharedSections() {
     const qa = getAggregatedQa();
     qaContainer.innerHTML = qa.length
       ? `<ul class="prose-list">${qa
-          .map(item => {
+          .map((item) => {
             const canEdit = item.source === 'Manuale';
             return `<li>
               <strong>D:</strong> ${escapeHtml(item.question || 'Domanda da completare')}<br/>
@@ -672,7 +595,7 @@ function renderSharedSections() {
     const exercises = getAggregatedExercises();
     exerciseContainer.innerHTML = exercises.length
       ? `<ul class="prose-list">${exercises
-          .map(item => {
+          .map((item) => {
             const canEdit = item.source === 'Manuale';
             const safeLink = escapeHtml(item.githubLink || '');
             const linkHtml = safeLink
@@ -704,7 +627,7 @@ function setupSharedForms() {
       term,
       definition,
       source: 'Manuale',
-      status: entryStatus(!isEmptyValue(term))
+      status: entryStatus(!isEmptyValue(term)),
     });
     saveSharedKnowledge();
     if (termInput) termInput.value = '';
@@ -724,7 +647,7 @@ function setupSharedForms() {
       question,
       answer,
       source: 'Manuale',
-      status: entryStatus(!isEmptyValue(question))
+      status: entryStatus(!isEmptyValue(question)),
     });
     saveSharedKnowledge();
     if (questionInput) questionInput.value = '';
@@ -744,7 +667,7 @@ function setupSharedForms() {
       delivery,
       githubLink,
       source: 'Manuale',
-      status: entryStatus(!isEmptyValue(delivery) || !isEmptyValue(githubLink))
+      status: entryStatus(!isEmptyValue(delivery) || !isEmptyValue(githubLink)),
     });
     saveSharedKnowledge();
     if (deliveryInput) deliveryInput.value = '';
@@ -754,7 +677,7 @@ function setupSharedForms() {
 }
 
 function editLesson(lessonId) {
-  const target = lessons.find(lesson => lesson.lessonId === lessonId);
+  const target = lessons.find((lesson) => lesson.lessonId === lessonId);
   if (!target) return;
 
   const nextTitle = prompt('Nuovo titolo lezione:', target.lessonTitle);
@@ -766,7 +689,7 @@ function editLesson(lessonId) {
   const nextNotes = prompt('Appunti principali (una riga):', target.notes.join(' | '));
   if (!nextNotes || !nextNotes.trim()) return;
 
-  lessons = lessons.map(lesson =>
+  lessons = lessons.map((lesson) =>
     lesson.lessonId === lessonId
       ? {
           ...lesson,
@@ -774,43 +697,37 @@ function editLesson(lessonId) {
           category: nextCategory.trim(),
           notes: nextNotes
             .split('|')
-            .map(n => n.trim())
+            .map((n) => n.trim())
             .filter(Boolean),
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
         }
       : lesson
   );
 
   saveLessons();
-  renderCategoryFilters();
-  renderCategoriesSection();
   renderSharedSections();
   renderLessons();
 }
 
 function deleteLesson(lessonId) {
-  const target = lessons.find(lesson => lesson.lessonId === lessonId);
+  const target = lessons.find((lesson) => lesson.lessonId === lessonId);
   if (!target) return;
 
   const confirmed = confirm(`Eliminare la lezione "${target.lessonTitle}"?`);
   if (!confirmed) return;
 
-  lessons = lessons.filter(lesson => lesson.lessonId !== lessonId);
-
-  if (currentCategory !== 'all' && !lessons.some(lesson => lesson.category === currentCategory)) {
-    currentCategory = 'all';
-  }
+  lessons = lessons.filter((lesson) => lesson.lessonId !== lessonId);
 
   saveLessons();
   saveUiPrefs();
-  renderCategoryFilters();
-  renderCategoriesSection();
   renderSharedSections();
   renderLessons();
 }
 
 function resetLocalData() {
-  const confirmed = confirm('Vuoi eliminare tutte le lezioni e i dati condivisi salvati in locale?');
+  const confirmed = confirm(
+    'Vuoi eliminare tutte le lezioni e i dati condivisi salvati in locale?'
+  );
   if (!confirmed) return;
 
   localStorage.removeItem(STORAGE_KEY);
@@ -821,22 +738,11 @@ function resetLocalData() {
   lessons = [];
   sharedKnowledge = { glossary: [], qa: [], exercises: [] };
   currentSort = 'recent';
-  currentCategory = 'all';
 
-  renderCategoryFilters();
-  renderCategoriesSection();
   renderSharedSections();
   renderLessons();
   syncSortUi();
   togglePanel(false);
-}
-
-function filterByCategory(category) {
-  currentCategory = category;
-  saveUiPrefs();
-  renderCategoryFilters();
-  switchTab('Notes');
-  renderLessons();
 }
 
 function getFormValues() {
@@ -845,13 +751,13 @@ function getFormValues() {
 
   return {
     lessonDate,
-    title
+    title,
   };
 }
 
 function clearForm() {
   const ids = ['lesson-date', 'lesson-title'];
-  ids.forEach(id => {
+  ids.forEach((id) => {
     const input = document.getElementById(id);
     if (input) input.value = '';
   });
@@ -884,13 +790,11 @@ async function addLesson() {
     isCompleted: false,
     completedAt: '',
     createdAt: now,
-    updatedAt: now
+    updatedAt: now,
   };
 
   lessons.unshift(lesson);
   saveLessons();
-  renderCategoryFilters();
-  renderCategoriesSection();
   renderSharedSections();
   renderLessons();
   clearForm();
@@ -901,9 +805,9 @@ async function addLesson() {
 
 function setupSortButtons() {
   const sortButtons = document.querySelectorAll('.toggle-group .toggle-btn');
-  sortButtons.forEach(btn => {
+  sortButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      sortButtons.forEach(b => b.classList.remove('active'));
+      sortButtons.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       currentSort = btn.dataset.sort || 'recent';
       saveUiPrefs();
@@ -914,7 +818,7 @@ function setupSortButtons() {
 
 function syncSortUi() {
   const sortButtons = document.querySelectorAll('.toggle-group .toggle-btn');
-  sortButtons.forEach(btn => {
+  sortButtons.forEach((btn) => {
     const isActive = (btn.dataset.sort || 'recent') === currentSort;
     btn.classList.toggle('active', isActive);
   });
@@ -922,7 +826,6 @@ function syncSortUi() {
 
 window.editLesson = editLesson;
 window.deleteLesson = deleteLesson;
-window.filterByCategory = filterByCategory;
 window.resetLocalData = resetLocalData;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -945,8 +848,6 @@ document.addEventListener('DOMContentLoaded', () => {
   sessionStorage.removeItem('study_active_tab');
 
   syncSortUi();
-  renderCategoryFilters();
-  renderCategoriesSection();
   renderSharedSections();
   renderLessons();
 });
