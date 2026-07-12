@@ -2,8 +2,7 @@
  * StudyNotes Lesson Detail Operations
  */
 
-const STORAGE_KEY = 'study_lessons_v1';
-const SHARED_KEY = 'study_shared_knowledge_v1';
+const { STORAGE_KEY, SHARED_KEY, formatLessonDate, escapeHtml } = window.StudyCommon;
 let lesson = null;
 
 function getLessonIdFromUrl() {
@@ -47,34 +46,6 @@ function loadSharedKnowledge() {
 
 function saveSharedKnowledge(shared) {
   localStorage.setItem(SHARED_KEY, JSON.stringify(shared));
-}
-
-function formatDate(dateIso) {
-  const date = new Date(dateIso);
-  return date.toLocaleString('it-IT', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
-
-function formatLessonDate(dateIso) {
-  if (!dateIso) return 'Data non impostata';
-  const date = new Date(dateIso);
-  return Number.isNaN(date.getTime())
-    ? 'Data non impostata'
-    : date.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
 }
 
 function renderImportance(container, importance) {
@@ -222,8 +193,6 @@ function renderLesson() {
   const category = document.getElementById('lesson-category');
   const breadcrumb = document.getElementById('breadcrumb-current');
   const lessonDate = document.getElementById('lesson-date');
-  const created = document.getElementById('lesson-created');
-  const updated = document.getElementById('lesson-updated');
   const notesCount = document.getElementById('lesson-notes-count');
   const importance = document.getElementById('lesson-importance');
   const slideLink = document.getElementById('lesson-slide-link');
@@ -233,8 +202,6 @@ function renderLesson() {
   if (category) category.textContent = lesson.category;
   if (breadcrumb) breadcrumb.textContent = lesson.lessonTitle;
   if (lessonDate) lessonDate.textContent = 'Lezione del ' + formatLessonDate(lesson.lessonDate);
-  if (created) created.textContent = 'Creata il ' + formatDate(lesson.createdAt);
-  if (updated) updated.textContent = 'Aggiornata il ' + formatDate(lesson.updatedAt);
   if (notesCount) notesCount.textContent = `${lesson.notes.length} note`;
   if (slideLink) {
     if (lesson.slideLink) {
