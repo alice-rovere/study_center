@@ -49,6 +49,10 @@
             <span class="material-symbols-outlined">link</span>
             <span>Link Utili</span>
           </a>
+          <a class="nav-item" id="nav-Shortcuts" onclick="switchTab('Shortcuts')">
+            <span class="material-symbols-outlined">keyboard</span>
+            <span>Shortcut VS Code</span>
+          </a>
         </nav>
 
         <div class="sidebar-footer">
@@ -293,6 +297,21 @@
               </div>
             </div>
           </section>
+
+          <section class="shortcuts-section hidden" id="section-Shortcuts">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Shortcut VS Code</h2>
+                <p class="section-subtitle">Comandi rapidi utili quando scrivi codice</p>
+              </div>
+              <button class="btn-primary" id="add-shortcut-btn" type="button">
+                <span class="material-symbols-outlined">add</span>
+                Aggiungi shortcut
+              </button>
+            </div>
+
+            <div class="shortcut-grid" id="shortcuts-list"></div>
+          </section>
         </div>
       </main>
 
@@ -333,6 +352,66 @@
           <button class="btn-primary" id="save-lesson-btn">Salva Lezione</button>
         </div>
       </aside>
+
+      <div class="shortcut-modal-backdrop" id="shortcut-backdrop"></div>
+      <aside
+        class="shortcut-modal"
+        id="shortcut-modal"
+        aria-hidden="true"
+        aria-label="Aggiungi shortcut"
+      >
+        <div class="shortcut-modal-header">
+          <div>
+            <h3 class="panel-title">Nuova shortcut</h3>
+            <p class="panel-subtitle">Aggiungi una combinazione utile per il tuo flusso.</p>
+          </div>
+          <button class="panel-close-btn" id="close-shortcut-modal-btn" type="button">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div class="shortcut-modal-body">
+          <div class="panel-form-group">
+            <label class="panel-form-label" for="shortcut-category">Categoria</label>
+            <input
+              class="panel-input"
+              id="shortcut-category"
+              placeholder="es. Editing"
+              type="text"
+            />
+          </div>
+
+          <div class="panel-form-group">
+            <label class="panel-form-label" for="shortcut-title">Titolo</label>
+            <input
+              class="panel-input"
+              id="shortcut-title"
+              placeholder="es. Commenta o decommenta riga"
+              type="text"
+            />
+          </div>
+
+          <div class="panel-form-group">
+            <label class="panel-form-label" for="shortcut-keys">Combinazione tasti</label>
+            <input class="panel-input" id="shortcut-keys" placeholder="es. Ctrl + ù" type="text" />
+          </div>
+
+          <div class="panel-form-group">
+            <label class="panel-form-label" for="shortcut-description">Descrizione</label>
+            <textarea
+              class="panel-textarea"
+              id="shortcut-description"
+              placeholder="es. Aggiunge o rimuove commento dalla riga selezionata"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="shortcut-modal-footer">
+          <button class="btn-secondary" id="cancel-shortcut-btn" type="button">Annulla</button>
+          <button class="btn-primary" id="save-shortcut-btn" type="button">Salva shortcut</button>
+        </div>
+      </aside>
     </div>
 
     <script src="study-common.js"></script>
@@ -340,6 +419,7 @@
     <script src="dashboard-nav.js"></script>
     <script src="dashboard-shared.js"></script>
     <script src="dashboard-lessons.js"></script>
+    <script src="dashboard-shortcuts.js"></script>
     <script src="dashboard-bootstrap.js"></script>
   </body>
 </html>

@@ -11,6 +11,7 @@
 
     globalScope.DashboardLessons.setupSortButtons();
     globalScope.DashboardShared.setupSharedForms();
+    globalScope.DashboardShortcuts.setupShortcuts();
 
     document.getElementById('save-lesson-btn')?.addEventListener('click', () => {
       globalScope.DashboardLessons.submitLessonForm();
@@ -38,6 +39,7 @@
 
     globalScope.DashboardLessons.syncSortUi();
     globalScope.DashboardShared.renderSharedSections();
+    globalScope.DashboardShortcuts.renderShortcuts();
     globalScope.DashboardLessons.renderLessons();
   });
 })(window);

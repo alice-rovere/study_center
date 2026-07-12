@@ -2,8 +2,14 @@
  * StudyNotes Lesson Detail Operations
  */
 
-const { STORAGE_KEY, SHARED_KEY, formatLessonDate, escapeHtml, saveBackupSnapshot } =
-  window.StudyCommon;
+const {
+  STORAGE_KEY,
+  SHARED_KEY,
+  formatLessonDate,
+  escapeHtml,
+  renderFormattedText,
+  saveBackupSnapshot,
+} = window.StudyCommon;
 let lesson = null;
 
 function isLessonCompleted() {
@@ -297,7 +303,7 @@ function renderNotes(notes, query) {
         .map(
           (item) => `
             <article class="detail-entry">
-              <p class="detail-entry-text">${escapeHtml(item.text)}</p>
+              <p class="detail-entry-text formatted-text">${renderFormattedText(item.text)}</p>
               ${
                 isLessonCompleted()
                   ? ''
@@ -540,7 +546,7 @@ function renderLessonMaterials() {
     parts.push(`
       <article class="detail-entry">
         <p class="detail-entry-text"><strong>Trascrizione caricata</strong></p>
-        <pre class="resource-meta" style="white-space: pre-wrap; margin: 8px 0 0;">${escapeHtml(transcription)}</pre>
+        <div class="resource-meta transcription-preview formatted-text">${renderFormattedText(transcription)}</div>
       </article>
     `);
   }
@@ -610,6 +616,48 @@ function showNotFoundState() {
 
   const empty = document.getElementById('detail-empty');
   if (empty) empty.style.display = 'block';
+}
+
+function wrapTextareaSelection(textarea, token) {
+  if (!textarea || !token) return;
+
+  const start = textarea.selectionStart ?? 0;
+  const end = textarea.selectionEnd ?? 0;
+  const currentValue = textarea.value || '';
+  const selectedText = currentValue.slice(start, end);
+  const placeholder = 'testo';
+  const innerText = selectedText || placeholder;
+  const wrappedText = `${token}${innerText}${token}`;
+
+  textarea.value =
+    currentValue.slice(0, start) + wrappedText + currentValue.slice(end, currentValue.length);
+
+  const innerStart = start + token.length;
+  const innerEnd = innerStart + innerText.length;
+
+  if (selectedText) {
+    textarea.setSelectionRange(start, start + wrappedText.length);
+  } else {
+    textarea.setSelectionRange(innerStart, innerEnd);
+  }
+
+  textarea.focus();
+}
+
+function applyQuickNoteFormat(format) {
+  if (isLessonCompleted()) return;
+
+  const textarea = document.getElementById('quick-note');
+  if (!textarea) return;
+
+  if (format === 'bold') {
+    wrapTextareaSelection(textarea, '**');
+    return;
+  }
+
+  if (format === 'highlight') {
+    wrapTextareaSelection(textarea, '==');
+  }
 }
 
 function addQuickNote() {
@@ -1095,6 +1143,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('save-quick-note-btn')?.addEventListener('click', addQuickNote);
+  document
+    .getElementById('quick-note-bold-btn')
+    ?.addEventListener('click', () => applyQuickNoteFormat('bold'));
+  document
+    .getElementById('quick-note-highlight-btn')
+    ?.addEventListener('click', () => applyQuickNoteFormat('highlight'));
   document.getElementById('save-quick-link-btn')?.addEventListener('click', addQuickLink);
   document.getElementById('save-quick-qa-btn')?.addEventListener('click', addQuickQa);
   document.getElementById('save-quick-glossary-btn')?.addEventListener('click', addQuickGlossary);
@@ -1112,4 +1166,20 @@ document.addEventListener('DOMContentLoaded', () => {
   if (slideLinkInput && lesson?.slideLink) {
     slideLinkInput.value = lesson.slideLink;
   }
+
+  const quickNoteInput = document.getElementById('quick-note');
+  quickNoteInput?.addEventListener('keydown', (event) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+
+    if (event.key.toLowerCase() === 'b') {
+      event.preventDefault();
+      applyQuickNoteFormat('bold');
+      return;
+    }
+
+    if (event.key.toLowerCase() === 'h') {
+      event.preventDefault();
+      applyQuickNoteFormat('highlight');
+    }
+  });
 });

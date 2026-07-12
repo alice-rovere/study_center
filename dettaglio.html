@@ -180,6 +180,28 @@
                     rows="3"
                     placeholder="Scrivi un appunto veloce..."
                   ></textarea>
+                  <div class="note-format-toolbar" role="group" aria-label="Formattazione appunto">
+                    <button
+                      class="note-format-btn"
+                      type="button"
+                      id="quick-note-bold-btn"
+                      title="Inserisci grassetto"
+                    >
+                      <strong>B</strong>
+                    </button>
+                    <button
+                      class="note-format-btn"
+                      type="button"
+                      id="quick-note-highlight-btn"
+                      title="Inserisci evidenziato"
+                    >
+                      Evidenzia
+                    </button>
+                  </div>
+                  <p class="panel-formatting-hint">
+                    Formattazione supportata: <strong>**grassetto**</strong> e
+                    <mark>==evidenziato==</mark>
+                  </p>
                   <button class="btn-white-outline" id="save-quick-note-btn" type="button">
                     <span class="material-symbols-outlined">note_add</span>
                     Aggiungi appunto
@@ -302,6 +324,10 @@
                     type="file"
                     accept=".txt,text/plain"
                   />
+                  <p class="panel-formatting-hint">
+                    Nei file .txt puoi usare: <strong>**grassetto**</strong> e
+                    <mark>==evidenziato==</mark>
+                  </p>
                   <button class="btn-white-outline" id="save-transcription-btn" type="button">
                     <span class="material-symbols-outlined">article</span>
                     Carica trascrizione

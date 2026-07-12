@@ -17,7 +17,7 @@
   }
 
   function switchTab(tabName) {
-    const sections = ['Notes', 'Glossary', 'QA', 'Exercises', 'Links'];
+    const sections = ['Notes', 'Glossary', 'QA', 'Exercises', 'Links', 'Shortcuts'];
 
     sections.forEach((sec) => {
       const secEl = document.getElementById('section-' + sec);

@@ -230,12 +230,14 @@
     localStorage.removeItem(globalScope.StudyCommon.STORAGE_KEY);
     localStorage.removeItem(globalScope.StudyCommon.SHARED_KEY);
     localStorage.removeItem(globalScope.StudyCommon.BACKUP_KEY);
+    localStorage.removeItem('study_shortcuts_v1');
     localStorage.removeItem(UI_PREFS_KEY);
     sessionStorage.removeItem('study_active_tab');
 
     resetState();
 
     globalScope.DashboardShared.renderSharedSections();
+    globalScope.DashboardShortcuts?.renderShortcuts();
     renderLessons();
     syncSortUi();
     globalScope.DashboardNav.togglePanel(false);

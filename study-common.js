@@ -116,6 +116,21 @@
       .replace(/'/g, '&#039;');
   }
 
+  function renderFormattedText(value, options = {}) {
+    const preserveLineBreaks = options.preserveLineBreaks !== false;
+    let safe = escapeHtml(value);
+
+    safe = safe
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/==(.+?)==/g, '<mark>$1</mark>');
+
+    if (preserveLineBreaks) {
+      safe = safe.replace(/\r\n|\r|\n/g, '<br>');
+    }
+
+    return safe;
+  }
+
   globalScope.StudyCommon = {
     STORAGE_KEY,
     SHARED_KEY,
@@ -124,6 +139,7 @@
     createId,
     formatLessonDate,
     escapeHtml,
+    renderFormattedText,
     loadBackupSnapshot,
     saveBackupSnapshot,
     restoreFromBackupIfNeeded,
