@@ -225,9 +225,36 @@ function entryStatus(isComplete) {
   return isComplete ? 'completo' : 'da-completare';
 }
 
+function isPendingStatus(status) {
+  const normalized = String(status || '')
+    .trim()
+    .toLowerCase();
+  return normalized === 'da-completare' || normalized === 'da-ricercare';
+}
+
+function mergeUniqueById(entries) {
+  const result = [];
+  const seen = new Set();
+
+  entries.forEach((item) => {
+    if (!item) return;
+    const key = String(item.id || '').trim();
+
+    if (key) {
+      if (seen.has(key)) return;
+      seen.add(key);
+    }
+
+    result.push(item);
+  });
+
+  return result;
+}
+
 function normalizeGlossaryEntry(raw, source = 'Manuale', sourceLessonId = '') {
   const term = String(raw?.term || '').trim();
   const definition = String(raw?.definition || '').trim();
+  const isComplete = !isEmptyValue(term) && !isEmptyValue(definition);
   return {
     id: raw?.id || createId(),
     term,
@@ -235,7 +262,7 @@ function normalizeGlossaryEntry(raw, source = 'Manuale', sourceLessonId = '') {
     source,
     sourceLessonId: raw?.sourceLessonId || sourceLessonId || '',
     sourceLessonTitle: raw?.sourceLessonTitle || '',
-    status: raw?.status || entryStatus(!isEmptyValue(term) && !isEmptyValue(definition)),
+    status: isPendingStatus(raw?.status) ? 'da-completare' : entryStatus(isComplete),
     updatedAt: raw?.updatedAt || new Date().toISOString(),
   };
 }
@@ -243,6 +270,7 @@ function normalizeGlossaryEntry(raw, source = 'Manuale', sourceLessonId = '') {
 function normalizeQaEntry(raw, source = 'Manuale', sourceLessonId = '') {
   const question = String(raw?.question || '').trim();
   const answer = String(raw?.answer || '').trim();
+  const isComplete = !isEmptyValue(question) && !isEmptyValue(answer);
   return {
     id: raw?.id || createId(),
     question,
@@ -250,7 +278,7 @@ function normalizeQaEntry(raw, source = 'Manuale', sourceLessonId = '') {
     source,
     sourceLessonId: raw?.sourceLessonId || sourceLessonId || '',
     sourceLessonTitle: raw?.sourceLessonTitle || '',
-    status: raw?.status || entryStatus(!isEmptyValue(question) && !isEmptyValue(answer)),
+    status: isPendingStatus(raw?.status) ? 'da-completare' : entryStatus(isComplete),
     updatedAt: raw?.updatedAt || new Date().toISOString(),
   };
 }
@@ -428,7 +456,8 @@ function getAggregatedGlossary() {
       source: item.source || 'Lezione',
       sourceLessonId: lesson.lessonId,
       sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: item.status || entryStatus(!isEmptyValue(item.term)),
+      status:
+        item.status || entryStatus(!isEmptyValue(item.term) && !isEmptyValue(item.definition)),
     }))
   );
   const manual = (sharedKnowledge.glossary || []).map((item) => ({
@@ -438,11 +467,11 @@ function getAggregatedGlossary() {
     source: item.source || 'Manuale',
     sourceLessonId: item.sourceLessonId || '',
     sourceLessonTitle: item.sourceLessonTitle || '',
-    status: item.status || entryStatus(!isEmptyValue(item.term)),
+    status: item.status || entryStatus(!isEmptyValue(item.term) && !isEmptyValue(item.definition)),
   }));
-  return [...manual, ...fromLessons].map((item) => ({
+  return mergeUniqueById([...manual, ...fromLessons]).map((item) => ({
     ...item,
-    status: item.status || entryStatus(!isEmptyValue(item.term)),
+    status: entryStatus(!isEmptyValue(item.term) && !isEmptyValue(item.definition)),
   }));
 }
 
@@ -455,7 +484,8 @@ function getAggregatedQa() {
       source: item.source || 'Lezione',
       sourceLessonId: lesson.lessonId,
       sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: item.status || entryStatus(!isEmptyValue(item.question)),
+      status:
+        item.status || entryStatus(!isEmptyValue(item.question) && !isEmptyValue(item.answer)),
     }))
   );
   const manual = (sharedKnowledge.qa || []).map((item) => ({
@@ -465,11 +495,11 @@ function getAggregatedQa() {
     source: item.source || 'Manuale',
     sourceLessonId: item.sourceLessonId || '',
     sourceLessonTitle: item.sourceLessonTitle || '',
-    status: item.status || entryStatus(!isEmptyValue(item.question)),
+    status: item.status || entryStatus(!isEmptyValue(item.question) && !isEmptyValue(item.answer)),
   }));
-  return [...manual, ...fromLessons].map((item) => ({
+  return mergeUniqueById([...manual, ...fromLessons]).map((item) => ({
     ...item,
-    status: item.status || entryStatus(!isEmptyValue(item.question)),
+    status: entryStatus(!isEmptyValue(item.question) && !isEmptyValue(item.answer)),
   }));
 }
 
@@ -504,7 +534,7 @@ function getAggregatedExercises() {
 }
 
 function renderStatusBadge(status) {
-  return status === 'da-completare'
+  return isPendingStatus(status)
     ? '<span class="tag-item js">Da completare</span>'
     : '<span class="tag-item backend">Completo</span>';
 }
@@ -627,7 +657,7 @@ function setupSharedForms() {
       term,
       definition,
       source: 'Manuale',
-      status: entryStatus(!isEmptyValue(term)),
+      status: entryStatus(!isEmptyValue(term) && !isEmptyValue(definition)),
     });
     saveSharedKnowledge();
     if (termInput) termInput.value = '';
@@ -647,7 +677,7 @@ function setupSharedForms() {
       question,
       answer,
       source: 'Manuale',
-      status: entryStatus(!isEmptyValue(question)),
+      status: entryStatus(!isEmptyValue(question) && !isEmptyValue(answer)),
     });
     saveSharedKnowledge();
     if (questionInput) questionInput.value = '';

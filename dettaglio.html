@@ -145,6 +145,14 @@
 
               <div class="card detail-card-inner">
                 <div class="detail-section-title-wrapper">
+                  <span class="vertical-marker secondary"></span>
+                  <h3 class="detail-section-title">Esercizi Assegnati</h3>
+                </div>
+                <div class="prose-block" id="lesson-exercises-list"></div>
+              </div>
+
+              <div class="card detail-card-inner">
+                <div class="detail-section-title-wrapper">
                   <span class="vertical-marker primary"></span>
                   <h3 class="detail-section-title">Termini da Studiare</h3>
                 </div>
@@ -230,6 +238,30 @@
                   <button class="btn-white-outline" id="save-quick-qa-btn" type="button">
                     <span class="material-symbols-outlined">help</span>
                     Aggiungi domanda
+                  </button>
+                </div>
+
+                <div class="panel-form-group" style="gap: 10px; margin-top: 18px">
+                  <label
+                    class="panel-form-label panel-form-label-light"
+                    for="quick-exercise-delivery"
+                    >Consegna esercizio</label
+                  >
+                  <textarea
+                    class="panel-textarea panel-textarea-light"
+                    id="quick-exercise-delivery"
+                    rows="3"
+                    placeholder="Descrivi la consegna data a fine lezione..."
+                  ></textarea>
+                  <input
+                    class="panel-input panel-input-light"
+                    id="quick-exercise-github-link"
+                    type="url"
+                    placeholder="Link GitHub esercizio (facoltativo subito)"
+                  />
+                  <button class="btn-white-outline" id="save-quick-exercise-btn" type="button">
+                    <span class="material-symbols-outlined">exercise</span>
+                    Aggiungi esercizio
                   </button>
                 </div>
 

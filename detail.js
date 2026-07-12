@@ -41,7 +41,7 @@ function loadSharedKnowledge() {
     return {
       glossary: Array.isArray(parsed.glossary) ? parsed.glossary : [],
       qa: Array.isArray(parsed.qa) ? parsed.qa : [],
-      exercises: Array.isArray(parsed.exercises) ? parsed.exercises : []
+      exercises: Array.isArray(parsed.exercises) ? parsed.exercises : [],
     };
   } catch (error) {
     return { glossary: [], qa: [], exercises: [] };
@@ -68,6 +68,12 @@ function computeDeepLinkStatus(item) {
   return statusFromCompleteness(Boolean(String(item?.description || '').trim()));
 }
 
+function computeExerciseStatus(item) {
+  const hasDelivery = Boolean(String(item?.delivery || '').trim());
+  const hasGithubLink = Boolean(String(item?.githubLink || '').trim());
+  return statusFromCompleteness(hasDelivery && hasGithubLink);
+}
+
 function upsertSharedEntry(collection, payload) {
   const list = Array.isArray(collection) ? collection : [];
   const entryId = payload.id;
@@ -76,7 +82,7 @@ function upsertSharedEntry(collection, payload) {
     return list;
   }
 
-  const index = list.findIndex(item => item && item.id === entryId);
+  const index = list.findIndex((item) => item && item.id === entryId);
   if (index >= 0) {
     list[index] = { ...list[index], ...payload };
   } else {
@@ -91,10 +97,10 @@ function removeSharedEntry(type, id) {
   const shared = loadSharedKnowledge();
 
   if (type === 'qa') {
-    shared.qa = (shared.qa || []).filter(item => item?.id !== id);
+    shared.qa = (shared.qa || []).filter((item) => item?.id !== id);
   }
   if (type === 'glossary') {
-    shared.glossary = (shared.glossary || []).filter(item => item?.id !== id);
+    shared.glossary = (shared.glossary || []).filter((item) => item?.id !== id);
   }
 
   saveSharedKnowledge(shared);
@@ -108,7 +114,7 @@ function syncSharedFromLesson(type, payload) {
     source: lesson.lessonTitle || 'Lezione',
     sourceLessonId: lesson.lessonId,
     sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 
   if (type === 'qa') {
@@ -131,7 +137,7 @@ function normalizeDeepLinkItem(raw) {
       url: raw,
       description: '',
       status: 'da-ricercare',
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
   }
 
@@ -140,7 +146,7 @@ function normalizeDeepLinkItem(raw) {
     url: String(raw?.url || '').trim(),
     description: String(raw?.description || '').trim(),
     status: raw?.status || statusFromCompleteness(Boolean(String(raw?.description || '').trim())),
-    updatedAt: raw?.updatedAt || new Date().toISOString()
+    updatedAt: raw?.updatedAt || new Date().toISOString(),
   };
 }
 
@@ -153,34 +159,37 @@ function ensureLessonCollections() {
   lesson.glossary = Array.isArray(lesson.glossary) ? lesson.glossary : [];
   lesson.questionsAnswers = Array.isArray(lesson.questionsAnswers) ? lesson.questionsAnswers : [];
   lesson.deepLinks = Array.isArray(lesson.deepLinks) ? lesson.deepLinks : [];
+  lesson.exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
   lesson.slideLink = String(lesson.slideLink || '').trim();
   lesson.slideFileName = String(lesson.slideFileName || '').trim();
   lesson.slideFileDataUrl = String(lesson.slideFileDataUrl || '').trim();
   lesson.transcriptionText = String(lesson.transcriptionText || '');
   lesson.isCompleted = Boolean(lesson.isCompleted);
-  lesson.completedAt = lesson.isCompleted ? String(lesson.completedAt || new Date().toISOString()) : '';
+  lesson.completedAt = lesson.isCompleted
+    ? String(lesson.completedAt || new Date().toISOString())
+    : '';
 
-  lesson.questionsAnswers = lesson.questionsAnswers.map(item => {
+  lesson.questionsAnswers = lesson.questionsAnswers.map((item) => {
     const next = {
       ...item,
       id: item?.id || crypto.randomUUID(),
       question: String(item?.question || '').trim(),
       answer: String(item?.answer || '').trim(),
       status: item?.status || computeQaStatus(item),
-      updatedAt: item?.updatedAt || new Date().toISOString()
+      updatedAt: item?.updatedAt || new Date().toISOString(),
     };
     if (!item?.id || item?.status !== next.status) hasChanges = true;
     return next;
   });
 
-  lesson.glossary = lesson.glossary.map(item => {
+  lesson.glossary = lesson.glossary.map((item) => {
     const next = {
       ...item,
       id: item?.id || crypto.randomUUID(),
       term: String(item?.term || '').trim(),
       definition: String(item?.definition || '').trim(),
       status: item?.status || computeGlossaryStatus(item),
-      updatedAt: item?.updatedAt || new Date().toISOString()
+      updatedAt: item?.updatedAt || new Date().toISOString(),
     };
     if (!item?.id || item?.status !== next.status) hasChanges = true;
     return next;
@@ -192,6 +201,19 @@ function ensureLessonCollections() {
     lesson.deepLinks = normalizedLinks;
   }
 
+  lesson.exercises = lesson.exercises.map((item) => {
+    const next = {
+      ...item,
+      id: item?.id || crypto.randomUUID(),
+      delivery: String(item?.delivery || '').trim(),
+      githubLink: String(item?.githubLink || '').trim(),
+      status: item?.status || computeExerciseStatus(item),
+      updatedAt: item?.updatedAt || new Date().toISOString(),
+    };
+    if (!item?.id || item?.status !== next.status) hasChanges = true;
+    return next;
+  });
+
   if (hasChanges) {
     lesson.updatedAt = new Date().toISOString();
     persistCurrentLesson();
@@ -200,7 +222,7 @@ function ensureLessonCollections() {
 
 function persistCurrentLesson() {
   const lessons = loadLessons();
-  const next = lessons.map(item => (item.lessonId === lesson.lessonId ? lesson : item));
+  const next = lessons.map((item) => (item.lessonId === lesson.lessonId ? lesson : item));
   saveLessons(next);
 }
 
@@ -249,13 +271,15 @@ function renderNotes(notes, query) {
   const list = document.getElementById('lesson-notes-list');
   if (!list) return;
 
-  const normalizedQuery = String(query || '').trim().toLowerCase();
+  const normalizedQuery = String(query || '')
+    .trim()
+    .toLowerCase();
   const filtered = notes
     .map((note, index) => ({ id: index, text: String(note || '') }))
-    .filter(item => item.text.toLowerCase().includes(normalizedQuery));
+    .filter((item) => item.text.toLowerCase().includes(normalizedQuery));
 
   if (!notes.length) {
-  lesson.slideLink = normalizeExternalUrl(lesson.slideLink);
+    lesson.slideLink = normalizeExternalUrl(lesson.slideLink);
     return;
   }
 
@@ -268,19 +292,21 @@ function renderNotes(notes, query) {
     <div class="entry-stack">
       ${filtered
         .map(
-          item => `
+          (item) => `
             <article class="detail-entry">
               <p class="detail-entry-text">${escapeHtml(item.text)}</p>
-              ${isLessonCompleted()
-                ? ''
-                : `
+              ${
+                isLessonCompleted()
+                  ? ''
+                  : `
                   <div class="detail-entry-actions">
                     <button class="btn-danger btn-inline-action delete-note-btn" data-note-index="${item.id}" type="button">
                       <span class="material-symbols-outlined">delete</span>
                       Elimina
                     </button>
                   </div>
-                `}
+                `
+              }
             </article>
           `
         )
@@ -308,14 +334,15 @@ function renderQaList(entries) {
   if (!container) return;
 
   if (!entries.length) {
-    container.innerHTML = '<p>Nessuna domanda registrata. Usa il pannello a destra per aggiungerne una.</p>';
+    container.innerHTML =
+      '<p>Nessuna domanda registrata. Usa il pannello a destra per aggiungerne una.</p>';
     return;
   }
 
   container.innerHTML = `
     <div class="qa-entry-list">
       ${entries
-        .map(item => {
+        .map((item) => {
           const id = escapeHtml(item.id);
           const question = escapeHtml(item.question || '-');
           const answer = escapeHtml(item.answer || '');
@@ -358,7 +385,7 @@ function renderGlossaryList(entries) {
   container.innerHTML = `
     <div class="qa-entry-list">
       ${entries
-        .map(item => {
+        .map((item) => {
           const id = escapeHtml(item.id);
           const term = escapeHtml(item.term || '-');
           const definition = escapeHtml(item.definition || '');
@@ -401,7 +428,7 @@ function renderDeepLinks(links) {
   container.innerHTML = `
     <div class="qa-entry-list">
       ${links
-        .map(item => {
+        .map((item) => {
           const id = escapeHtml(item.id);
           const url = escapeHtml(item.url || '');
           const description = escapeHtml(item.description || '');
@@ -420,6 +447,50 @@ function renderDeepLinks(links) {
                   Salva descrizione
                 </button>
                 <button class="btn-danger link-delete-btn" data-link-id="${id}" type="button">
+                  <span class="material-symbols-outlined">delete</span>
+                  Elimina
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function renderExercisesList(entries) {
+  const container = document.getElementById('lesson-exercises-list');
+  if (!container) return;
+
+  if (!entries.length) {
+    container.innerHTML = '<p>Nessun esercizio assegnato registrato.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="qa-entry-list">
+      ${entries
+        .map((item) => {
+          const id = escapeHtml(item.id);
+          const delivery = escapeHtml(item.delivery || '');
+          const githubLink = escapeHtml(item.githubLink || '');
+          const isComplete = computeExerciseStatus(item) === 'completo';
+
+          return `
+            <article class="qa-entry ${isComplete ? 'is-complete' : 'is-pending'}">
+              <div class="qa-entry-header">
+                <h4 class="qa-entry-question">Esercizio assegnato</h4>
+                <span class="qa-entry-status ${isComplete ? 'is-complete' : 'is-pending'}">${isComplete ? 'completato' : 'da completare'}</span>
+              </div>
+              <textarea class="panel-textarea exercise-delivery-input" data-exercise-id="${id}" rows="3" placeholder="Inserisci o aggiorna la consegna...">${delivery}</textarea>
+              <input class="panel-input exercise-github-input" data-exercise-id="${id}" type="url" placeholder="https://github.com/..." value="${githubLink}" />
+              <div class="qa-entry-actions">
+                <button class="btn-secondary exercise-save-btn" data-exercise-id="${id}" type="button">
+                  <span class="material-symbols-outlined">save</span>
+                  Salva esercizio
+                </button>
+                <button class="btn-danger exercise-delete-btn" data-exercise-id="${id}" type="button">
                   <span class="material-symbols-outlined">delete</span>
                   Elimina
                 </button>
@@ -498,6 +569,7 @@ function renderLesson(searchValue = '') {
   renderQaList(lesson.questionsAnswers || []);
   renderGlossaryList(lesson.glossary || []);
   renderDeepLinks(lesson.deepLinks || []);
+  renderExercisesList(lesson.exercises || []);
   renderLessonMaterials();
   renderCompletionControls();
 }
@@ -524,12 +596,12 @@ function toggleLessonCompletedState() {
 
 function showNotFoundState() {
   const mainCards = document.querySelectorAll('.col-main .card');
-  mainCards.forEach(card => {
+  mainCards.forEach((card) => {
     card.style.display = 'none';
   });
 
   const sideCards = document.querySelectorAll('.col-side .card, .col-side .side-card-primary');
-  sideCards.forEach(card => {
+  sideCards.forEach((card) => {
     card.style.display = 'none';
   });
 
@@ -570,7 +642,7 @@ function addQuickLink() {
     url,
     description,
     status: computeDeepLinkStatus({ description }),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   });
 
   lesson.updatedAt = new Date().toISOString();
@@ -597,7 +669,7 @@ function addQuickQa() {
     question,
     answer: '',
     status: 'da-ricercare',
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 
   lesson.questionsAnswers.unshift(qaEntry);
@@ -625,7 +697,7 @@ function addQuickGlossary() {
     term,
     definition: '',
     status: 'da-ricercare',
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 
   lesson.glossary.unshift(glossaryEntry);
@@ -634,6 +706,39 @@ function addQuickGlossary() {
   syncSharedFromLesson('glossary', glossaryEntry);
 
   if (termInput) termInput.value = '';
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function addQuickExercise() {
+  if (!lesson) return;
+  if (isLessonCompleted()) return;
+
+  const deliveryInput = document.getElementById('quick-exercise-delivery');
+  const linkInput = document.getElementById('quick-exercise-github-link');
+  const delivery = deliveryInput?.value.trim() || '';
+  const githubLink = linkInput?.value.trim() || '';
+
+  if (!delivery) {
+    alert("Inserisci la consegna dell'esercizio.");
+    return;
+  }
+
+  lesson.exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
+  lesson.exercises.unshift({
+    id: crypto.randomUUID(),
+    delivery,
+    githubLink,
+    status: computeExerciseStatus({ delivery, githubLink }),
+    updatedAt: new Date().toISOString(),
+  });
+
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  if (deliveryInput) deliveryInput.value = '';
+  if (linkInput) linkInput.value = '';
 
   const searchValue = document.getElementById('detail-search')?.value || '';
   renderLesson(searchValue);
@@ -723,7 +828,7 @@ function saveQaAnswer(qaId) {
   if (!answerInput) return;
 
   const nextAnswer = answerInput.value.trim();
-  const target = (lesson.questionsAnswers || []).find(item => item?.id === qaId);
+  const target = (lesson.questionsAnswers || []).find((item) => item?.id === qaId);
   if (!target) return;
 
   target.answer = nextAnswer;
@@ -741,11 +846,13 @@ function saveQaAnswer(qaId) {
 function saveGlossaryDefinition(glossaryId) {
   if (!lesson || !glossaryId) return;
 
-  const definitionInput = document.querySelector(`.glossary-definition-input[data-glossary-id="${glossaryId}"]`);
+  const definitionInput = document.querySelector(
+    `.glossary-definition-input[data-glossary-id="${glossaryId}"]`
+  );
   if (!definitionInput) return;
 
   const nextDefinition = definitionInput.value.trim();
-  const target = (lesson.glossary || []).find(item => item?.id === glossaryId);
+  const target = (lesson.glossary || []).find((item) => item?.id === glossaryId);
   if (!target) return;
 
   target.definition = nextDefinition;
@@ -763,15 +870,43 @@ function saveGlossaryDefinition(glossaryId) {
 function saveLinkDescription(linkId) {
   if (!lesson || !linkId) return;
 
-  const descriptionInput = document.querySelector(`.link-description-input[data-link-id="${linkId}"]`);
+  const descriptionInput = document.querySelector(
+    `.link-description-input[data-link-id="${linkId}"]`
+  );
   if (!descriptionInput) return;
 
   const nextDescription = descriptionInput.value.trim();
-  const target = (lesson.deepLinks || []).find(item => item?.id === linkId);
+  const target = (lesson.deepLinks || []).find((item) => item?.id === linkId);
   if (!target) return;
 
   target.description = nextDescription;
   target.status = computeDeepLinkStatus(target);
+  target.updatedAt = new Date().toISOString();
+
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function saveExercise(exerciseId) {
+  if (!lesson || !exerciseId) return;
+
+  const deliveryInput = document.querySelector(
+    `.exercise-delivery-input[data-exercise-id="${exerciseId}"]`
+  );
+  const githubInput = document.querySelector(
+    `.exercise-github-input[data-exercise-id="${exerciseId}"]`
+  );
+  if (!deliveryInput || !githubInput) return;
+
+  const target = (lesson.exercises || []).find((item) => item?.id === exerciseId);
+  if (!target) return;
+
+  target.delivery = deliveryInput.value.trim();
+  target.githubLink = githubInput.value.trim();
+  target.status = computeExerciseStatus(target);
   target.updatedAt = new Date().toISOString();
 
   lesson.updatedAt = new Date().toISOString();
@@ -795,7 +930,7 @@ function deleteNote(noteIndex) {
 function deleteQa(qaId) {
   if (!lesson || !qaId) return;
 
-  lesson.questionsAnswers = (lesson.questionsAnswers || []).filter(item => item?.id !== qaId);
+  lesson.questionsAnswers = (lesson.questionsAnswers || []).filter((item) => item?.id !== qaId);
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
   removeSharedEntry('qa', qaId);
@@ -807,7 +942,7 @@ function deleteQa(qaId) {
 function deleteGlossary(glossaryId) {
   if (!lesson || !glossaryId) return;
 
-  lesson.glossary = (lesson.glossary || []).filter(item => item?.id !== glossaryId);
+  lesson.glossary = (lesson.glossary || []).filter((item) => item?.id !== glossaryId);
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
   removeSharedEntry('glossary', glossaryId);
@@ -819,7 +954,18 @@ function deleteGlossary(glossaryId) {
 function deleteLink(linkId) {
   if (!lesson || !linkId) return;
 
-  lesson.deepLinks = (lesson.deepLinks || []).filter(item => item?.id !== linkId);
+  lesson.deepLinks = (lesson.deepLinks || []).filter((item) => item?.id !== linkId);
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function deleteExercise(exerciseId) {
+  if (!lesson || !exerciseId) return;
+
+  lesson.exercises = (lesson.exercises || []).filter((item) => item?.id !== exerciseId);
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
 
@@ -834,13 +980,23 @@ function copySummary() {
     `Data Lezione: ${formatLessonDate(lesson.lessonDate)}`,
     `Lezione: ${lesson.lessonTitle}`,
     'Domande/Risposte:',
-    ...((lesson.questionsAnswers || []).map(item => `- ${item.question || '-'} => ${item.answer || '-'}`) || ['-']),
+    ...((lesson.questionsAnswers || []).map(
+      (item) => `- ${item.question || '-'} => ${item.answer || '-'}`
+    ) || ['-']),
     'Glossario:',
-    ...((lesson.glossary || []).map(item => `- ${item.term || '-'}: ${item.definition || '-'}`) || ['-']),
+    ...((lesson.glossary || []).map(
+      (item) => `- ${item.term || '-'}: ${item.definition || '-'}`
+    ) || ['-']),
     'Link approfondimenti:',
-    ...((lesson.deepLinks || []).map(item => `- ${item.url || '-'} | ${item.description || '-'}`) || ['-']),
+    ...((lesson.deepLinks || []).map(
+      (item) => `- ${item.url || '-'} | ${item.description || '-'}`
+    ) || ['-']),
+    'Esercizi assegnati:',
+    ...((lesson.exercises || []).map(
+      (item) => `- ${item.delivery || '-'} | ${item.githubLink || '-'}`
+    ) || ['-']),
     '---',
-    ...(lesson.notes || [])
+    ...(lesson.notes || []),
   ].join('\n');
 
   navigator.clipboard.writeText(payload).then(() => {
@@ -858,7 +1014,7 @@ window.goToTab = goToTab;
 document.addEventListener('DOMContentLoaded', () => {
   const lessonId = getLessonIdFromUrl();
   const lessons = loadLessons();
-  lesson = lessons.find(item => item.lessonId === lessonId) || null;
+  lesson = lessons.find((item) => item.lessonId === lessonId) || null;
 
   renderLesson();
 
@@ -876,14 +1032,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  document.getElementById('lesson-notes-list')?.addEventListener('click', event => {
+  document.getElementById('lesson-notes-list')?.addEventListener('click', (event) => {
     const button = event.target.closest('.delete-note-btn');
     if (!button) return;
     const index = Number(button.getAttribute('data-note-index'));
     deleteNote(index);
   });
 
-  document.getElementById('lesson-qa-list')?.addEventListener('click', event => {
+  document.getElementById('lesson-qa-list')?.addEventListener('click', (event) => {
     const saveBtn = event.target.closest('.qa-save-answer-btn');
     if (saveBtn) {
       saveQaAnswer(saveBtn.getAttribute('data-qa-id') || '');
@@ -896,7 +1052,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  document.getElementById('lesson-glossary-list')?.addEventListener('click', event => {
+  document.getElementById('lesson-glossary-list')?.addEventListener('click', (event) => {
     const saveBtn = event.target.closest('.glossary-save-btn');
     if (saveBtn) {
       saveGlossaryDefinition(saveBtn.getAttribute('data-glossary-id') || '');
@@ -909,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  document.getElementById('lesson-deep-links-list')?.addEventListener('click', event => {
+  document.getElementById('lesson-deep-links-list')?.addEventListener('click', (event) => {
     const saveBtn = event.target.closest('.link-save-btn');
     if (saveBtn) {
       saveLinkDescription(saveBtn.getAttribute('data-link-id') || '');
@@ -922,14 +1078,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('lesson-exercises-list')?.addEventListener('click', (event) => {
+    const saveBtn = event.target.closest('.exercise-save-btn');
+    if (saveBtn) {
+      saveExercise(saveBtn.getAttribute('data-exercise-id') || '');
+      return;
+    }
+
+    const deleteBtn = event.target.closest('.exercise-delete-btn');
+    if (deleteBtn) {
+      deleteExercise(deleteBtn.getAttribute('data-exercise-id') || '');
+    }
+  });
+
   document.getElementById('save-quick-note-btn')?.addEventListener('click', addQuickNote);
   document.getElementById('save-quick-link-btn')?.addEventListener('click', addQuickLink);
   document.getElementById('save-quick-qa-btn')?.addEventListener('click', addQuickQa);
   document.getElementById('save-quick-glossary-btn')?.addEventListener('click', addQuickGlossary);
+  document.getElementById('save-quick-exercise-btn')?.addEventListener('click', addQuickExercise);
   document.getElementById('save-lesson-slide-btn')?.addEventListener('click', saveLessonSlide);
-  document.getElementById('save-transcription-btn')?.addEventListener('click', saveTranscriptionFromFile);
+  document
+    .getElementById('save-transcription-btn')
+    ?.addEventListener('click', saveTranscriptionFromFile);
   document.getElementById('copy-summary-btn')?.addEventListener('click', copySummary);
-  document.getElementById('toggle-lesson-completed-btn')?.addEventListener('click', toggleLessonCompletedState);
+  document
+    .getElementById('toggle-lesson-completed-btn')
+    ?.addEventListener('click', toggleLessonCompletedState);
 
   const slideLinkInput = document.getElementById('quick-slide-link');
   if (slideLinkInput && lesson?.slideLink) {
