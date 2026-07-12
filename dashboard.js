@@ -4,7 +4,9 @@
 
 const STORAGE_KEY = 'study_lessons_v1';
 const UI_PREFS_KEY = 'study_ui_prefs_v1';
+const SHARED_KEY = 'study_shared_knowledge_v1';
 let lessons = [];
+let sharedKnowledge = { glossary: [], qa: [], exercises: [] };
 let currentSort = 'recent';
 let currentRating = 3;
 let currentCategory = 'all';
@@ -24,7 +26,7 @@ function togglePanel(open) {
 }
 
 function switchTab(tabName) {
-  const sections = ['Notes', 'Categories', 'Links'];
+  const sections = ['Notes', 'Glossary', 'QA', 'Exercises', 'Categories', 'Links'];
 
   sections.forEach(sec => {
     const secEl = document.getElementById('section-' + sec);
@@ -50,8 +52,22 @@ function seedLessons() {
   return [
     {
       lessonId: crypto.randomUUID(),
+      lessonDate: '2026-07-01',
       lessonTitle: 'HTML Semantico e Accessibilita',
       category: 'Sviluppo Frontend',
+      slideLink: 'https://developer.mozilla.org/',
+      transcriptionText: 'Introduzione alla semantica HTML e alle pratiche di accessibilita base.',
+      questionsAnswers: [
+        { question: 'Perche usare elementi semantici?', answer: 'Aiutano SEO, accessibilita e manutenzione.' }
+      ],
+      glossary: [{ term: 'Landmark', definition: 'Sezione semantica della pagina utile ai lettori di schermo.' }],
+      exercises: [
+        {
+          delivery: 'Refactor di una pagina non semantica in HTML5 semantico',
+          githubLink: 'https://github.com/example/html-semantico'
+        }
+      ],
+      deepLinks: ['https://www.w3.org/WAI/standards-guidelines/wcag/'],
       tags: ['html', 'a11y', 'semantic'],
       importance: 4,
       notes: [
@@ -64,8 +80,22 @@ function seedLessons() {
     },
     {
       lessonId: crypto.randomUUID(),
+      lessonDate: '2026-07-05',
       lessonTitle: 'React useEffect con chiamate API',
       category: 'Sviluppo Frontend',
+      slideLink: 'https://react.dev/reference/react/useEffect',
+      transcriptionText: 'Sessione su fetch asincrone in React con useEffect, dipendenze e cleanup.',
+      questionsAnswers: [
+        { question: 'Quando serve il cleanup?', answer: 'Quando ci sono subscription, timer o fetch da annullare.' }
+      ],
+      glossary: [{ term: 'Cleanup', definition: 'Funzione di pulizia eseguita prima del re-render o unmount.' }],
+      exercises: [
+        {
+          delivery: 'Implementa una lista utenti con gestione loading/error',
+          githubLink: 'https://github.com/example/react-useeffect-fetch'
+        }
+      ],
+      deepLinks: ['https://developer.mozilla.org/en-US/docs/Web/API/AbortController'],
       tags: ['react', 'hooks', 'api'],
       importance: 5,
       notes: [
@@ -89,7 +119,7 @@ function loadLessons() {
 
   try {
     const parsed = JSON.parse(raw);
-    lessons = Array.isArray(parsed) ? parsed : [];
+    lessons = Array.isArray(parsed) ? parsed.map(normalizeLesson) : [];
   } catch (error) {
     lessons = seedLessons();
     saveLessons();
@@ -98,6 +128,35 @@ function loadLessons() {
 
 function saveLessons() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons));
+}
+
+function normalizeShared(raw) {
+  const data = raw && typeof raw === 'object' ? raw : {};
+  return {
+    glossary: Array.isArray(data.glossary) ? data.glossary : [],
+    qa: Array.isArray(data.qa) ? data.qa : [],
+    exercises: Array.isArray(data.exercises) ? data.exercises : []
+  };
+}
+
+function loadSharedKnowledge() {
+  const raw = localStorage.getItem(SHARED_KEY);
+  if (!raw) {
+    sharedKnowledge = { glossary: [], qa: [], exercises: [] };
+    saveSharedKnowledge();
+    return;
+  }
+
+  try {
+    sharedKnowledge = normalizeShared(JSON.parse(raw));
+  } catch (error) {
+    sharedKnowledge = { glossary: [], qa: [], exercises: [] };
+    saveSharedKnowledge();
+  }
+}
+
+function saveSharedKnowledge() {
+  localStorage.setItem(SHARED_KEY, JSON.stringify(sharedKnowledge));
 }
 
 function loadUiPrefs() {
@@ -130,6 +189,73 @@ function formatDate(dateIso) {
     day: '2-digit',
     month: 'short',
     year: 'numeric'
+  });
+}
+
+function formatLessonDate(dateIso) {
+  if (!dateIso) return 'Data non impostata';
+  const date = new Date(dateIso);
+  return Number.isNaN(date.getTime())
+    ? 'Data non impostata'
+    : date.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function normalizeLesson(raw) {
+  return {
+    lessonId: raw.lessonId || crypto.randomUUID(),
+    lessonDate: raw.lessonDate || '',
+    lessonTitle: raw.lessonTitle || 'Lezione senza titolo',
+    category: raw.category || 'Generale',
+    slideLink: raw.slideLink || '',
+    transcriptionText: raw.transcriptionText || '',
+    questionsAnswers: Array.isArray(raw.questionsAnswers) ? raw.questionsAnswers : [],
+    glossary: Array.isArray(raw.glossary) ? raw.glossary : [],
+    exercises: Array.isArray(raw.exercises) ? raw.exercises : [],
+    deepLinks: Array.isArray(raw.deepLinks) ? raw.deepLinks : [],
+    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    importance: Number(raw.importance) || 3,
+    notes: Array.isArray(raw.notes) ? raw.notes : [],
+    createdAt: raw.createdAt || new Date().toISOString(),
+    updatedAt: raw.updatedAt || new Date().toISOString()
+  };
+}
+
+function parsePairs(textValue) {
+  return textValue
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => {
+      const [left, ...rest] = line.split('|');
+      return {
+        left: (left || '').trim(),
+        right: rest.join('|').trim()
+      };
+    })
+    .filter(item => item.left || item.right);
+}
+
+function parseLines(textValue) {
+  return textValue
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean);
+}
+
+function readTextFile(fileInput) {
+  return new Promise(resolve => {
+    const file = fileInput?.files?.[0];
+    if (!file) {
+      resolve('');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(String(reader.result || ''));
+    };
+    reader.onerror = () => resolve('');
+    reader.readAsText(file);
   });
 }
 
@@ -193,7 +319,9 @@ function renderLessons() {
           <span class="resource-category-tag">${escapeHtml(lesson.category)}</span>
         </div>
         <h3 class="resource-title">${escapeHtml(lesson.lessonTitle)}</h3>
-        <p class="resource-meta">Aggiornata il ${formatDate(lesson.updatedAt)} • ${lesson.notes.length} note</p>
+        <p class="resource-meta">Data lezione ${formatLessonDate(lesson.lessonDate)} • Aggiornata il ${formatDate(
+          lesson.updatedAt
+        )}</p>
         <p class="link-description">${escapeHtml(lesson.notes[0] || 'Nessuna nota disponibile')}</p>
         <div class="tags-container" style="margin-bottom: 20px;">
           ${lesson.tags
@@ -304,6 +432,149 @@ function renderCategoriesSection() {
   });
 }
 
+function getAggregatedGlossary() {
+  const fromLessons = lessons.flatMap(lesson =>
+    (lesson.glossary || []).map(item => ({
+      term: item.term || '',
+      definition: item.definition || '',
+      source: lesson.lessonTitle || 'Lezione'
+    }))
+  );
+  const manual = (sharedKnowledge.glossary || []).map(item => ({
+    term: item.term || '',
+    definition: item.definition || '',
+    source: item.source || 'Manuale'
+  }));
+  return [...manual, ...fromLessons];
+}
+
+function getAggregatedQa() {
+  const fromLessons = lessons.flatMap(lesson =>
+    (lesson.questionsAnswers || []).map(item => ({
+      question: item.question || '',
+      answer: item.answer || '',
+      source: lesson.lessonTitle || 'Lezione'
+    }))
+  );
+  const manual = (sharedKnowledge.qa || []).map(item => ({
+    question: item.question || '',
+    answer: item.answer || '',
+    source: item.source || 'Manuale'
+  }));
+  return [...manual, ...fromLessons];
+}
+
+function getAggregatedExercises() {
+  const fromLessons = lessons.flatMap(lesson =>
+    (lesson.exercises || []).map(item => ({
+      delivery: item.delivery || '',
+      githubLink: item.githubLink || '',
+      source: lesson.lessonTitle || 'Lezione'
+    }))
+  );
+  const manual = (sharedKnowledge.exercises || []).map(item => ({
+    delivery: item.delivery || '',
+    githubLink: item.githubLink || '',
+    source: item.source || 'Manuale'
+  }));
+  return [...manual, ...fromLessons];
+}
+
+function renderSharedSections() {
+  const glossaryContainer = document.getElementById('shared-glossary-list');
+  const qaContainer = document.getElementById('shared-qa-list');
+  const exerciseContainer = document.getElementById('shared-exercises-list');
+
+  if (glossaryContainer) {
+    const glossary = getAggregatedGlossary();
+    glossaryContainer.innerHTML = glossary.length
+      ? `<ul class="prose-list">${glossary
+          .map(
+            item =>
+              `<li><strong>${escapeHtml(item.term || '-')}</strong>: ${escapeHtml(item.definition || '-')} <em>(${escapeHtml(
+                item.source
+              )})</em></li>`
+          )
+          .join('')}</ul>`
+      : '<p>Nessun termine disponibile.</p>';
+  }
+
+  if (qaContainer) {
+    const qa = getAggregatedQa();
+    qaContainer.innerHTML = qa.length
+      ? `<ul class="prose-list">${qa
+          .map(
+            item =>
+              `<li><strong>D:</strong> ${escapeHtml(item.question || '-')}<br/><strong>R:</strong> ${escapeHtml(
+                item.answer || '-'
+              )} <em>(${escapeHtml(item.source)})</em></li>`
+          )
+          .join('')}</ul>`
+      : '<p>Nessuna domanda/risposta disponibile.</p>';
+  }
+
+  if (exerciseContainer) {
+    const exercises = getAggregatedExercises();
+    exerciseContainer.innerHTML = exercises.length
+      ? `<ul class="prose-list">${exercises
+          .map(item => {
+            const safeLink = escapeHtml(item.githubLink || '');
+            const linkHtml = safeLink
+              ? `<a href="${safeLink}" target="_blank" rel="noreferrer noopener">GitHub</a>`
+              : 'Nessun link';
+            return `<li><strong>Consegna:</strong> ${escapeHtml(item.delivery || '-')}<br/><strong>Soluzione:</strong> ${linkHtml} <em>(${escapeHtml(
+              item.source
+            )})</em></li>`;
+          })
+          .join('')}</ul>`
+      : '<p>Nessun esercizio disponibile.</p>';
+  }
+}
+
+function setupSharedForms() {
+  document.getElementById('add-manual-glossary-btn')?.addEventListener('click', () => {
+    const termInput = document.getElementById('manual-glossary-term');
+    const definitionInput = document.getElementById('manual-glossary-definition');
+    const term = termInput?.value.trim() || '';
+    const definition = definitionInput?.value.trim() || '';
+    if (!term || !definition) return;
+
+    sharedKnowledge.glossary.unshift({ term, definition, source: 'Manuale' });
+    saveSharedKnowledge();
+    if (termInput) termInput.value = '';
+    if (definitionInput) definitionInput.value = '';
+    renderSharedSections();
+  });
+
+  document.getElementById('add-manual-qa-btn')?.addEventListener('click', () => {
+    const questionInput = document.getElementById('manual-qa-question');
+    const answerInput = document.getElementById('manual-qa-answer');
+    const question = questionInput?.value.trim() || '';
+    const answer = answerInput?.value.trim() || '';
+    if (!question || !answer) return;
+
+    sharedKnowledge.qa.unshift({ question, answer, source: 'Manuale' });
+    saveSharedKnowledge();
+    if (questionInput) questionInput.value = '';
+    if (answerInput) answerInput.value = '';
+    renderSharedSections();
+  });
+
+  document.getElementById('add-manual-exercise-btn')?.addEventListener('click', () => {
+    const deliveryInput = document.getElementById('manual-exercise-delivery');
+    const linkInput = document.getElementById('manual-exercise-link');
+    const delivery = deliveryInput?.value.trim() || '';
+    const githubLink = linkInput?.value.trim() || '';
+    if (!delivery) return;
+
+    sharedKnowledge.exercises.unshift({ delivery, githubLink, source: 'Manuale' });
+    saveSharedKnowledge();
+    if (deliveryInput) deliveryInput.value = '';
+    if (linkInput) linkInput.value = '';
+    renderSharedSections();
+  });
+}
+
 function editLesson(lessonId) {
   const target = lessons.find(lesson => lesson.lessonId === lessonId);
   if (!target) return;
@@ -335,6 +606,7 @@ function editLesson(lessonId) {
   saveLessons();
   renderCategoryFilters();
   renderCategoriesSection();
+  renderSharedSections();
   renderLessons();
 }
 
@@ -355,6 +627,7 @@ function deleteLesson(lessonId) {
   saveUiPrefs();
   renderCategoryFilters();
   renderCategoriesSection();
+  renderSharedSections();
   renderLessons();
 }
 
@@ -367,14 +640,35 @@ function filterByCategory(category) {
 }
 
 function getFormValues() {
+  const lessonDate = document.getElementById('lesson-date')?.value || '';
   const title = document.getElementById('lesson-title')?.value.trim() || '';
   const category = document.getElementById('lesson-category')?.value || 'Sviluppo Frontend';
+  const slideLink = document.getElementById('lesson-slide-link')?.value.trim() || '';
+  const qaText = document.getElementById('lesson-qa')?.value || '';
+  const glossaryText = document.getElementById('lesson-glossary')?.value || '';
+  const exercisesText = document.getElementById('lesson-exercises')?.value || '';
+  const deepLinksText = document.getElementById('lesson-deep-links')?.value || '';
   const rawTags = document.getElementById('lesson-tags')?.value || '';
   const notesText = document.getElementById('lesson-notes')?.value.trim() || '';
 
   return {
+    lessonDate,
     title,
     category,
+    slideLink,
+    questionsAnswers: parsePairs(qaText).map(item => ({
+      question: item.left,
+      answer: item.right
+    })),
+    glossary: parsePairs(glossaryText).map(item => ({
+      term: item.left,
+      definition: item.right
+    })),
+    exercises: parsePairs(exercisesText).map(item => ({
+      delivery: item.left,
+      githubLink: item.right
+    })),
+    deepLinks: parseLines(deepLinksText),
     tags: rawTags
       .split(',')
       .map(tag => tag.trim().toLowerCase())
@@ -384,29 +678,51 @@ function getFormValues() {
 }
 
 function clearForm() {
-  const ids = ['lesson-title', 'lesson-tags', 'lesson-notes'];
+  const ids = [
+    'lesson-date',
+    'lesson-title',
+    'lesson-slide-link',
+    'lesson-qa',
+    'lesson-glossary',
+    'lesson-exercises',
+    'lesson-deep-links',
+    'lesson-tags',
+    'lesson-notes'
+  ];
   ids.forEach(id => {
     const input = document.getElementById(id);
     if (input) input.value = '';
   });
+  const transcriptionInput = document.getElementById('lesson-transcription-file');
+  if (transcriptionInput) transcriptionInput.value = '';
+
   const category = document.getElementById('lesson-category');
   if (category) category.selectedIndex = 0;
 
   setRating(3);
 }
 
-function addLesson() {
+async function addLesson() {
   const values = getFormValues();
-  if (!values.title || !values.notesText) {
-    alert('Inserisci almeno titolo lezione e appunti.');
+  if (!values.lessonDate || !values.title || !values.notesText) {
+    alert('Inserisci almeno data lezione, titolo e appunti.');
     return;
   }
+
+  const transcriptionText = await readTextFile(document.getElementById('lesson-transcription-file'));
 
   const now = new Date().toISOString();
   const lesson = {
     lessonId: crypto.randomUUID(),
+    lessonDate: values.lessonDate,
     lessonTitle: values.title,
     category: values.category,
+    slideLink: values.slideLink,
+    transcriptionText,
+    questionsAnswers: values.questionsAnswers,
+    glossary: values.glossary,
+    exercises: values.exercises,
+    deepLinks: values.deepLinks,
     tags: values.tags,
     importance: currentRating,
     notes: values.notesText
@@ -421,6 +737,7 @@ function addLesson() {
   saveLessons();
   renderCategoryFilters();
   renderCategoriesSection();
+  renderSharedSections();
   renderLessons();
   clearForm();
   togglePanel(false);
@@ -507,12 +824,16 @@ window.filterByCategory = filterByCategory;
 
 document.addEventListener('DOMContentLoaded', () => {
   loadLessons();
+  loadSharedKnowledge();
   loadUiPrefs();
   setupRating();
   setupSortButtons();
   setupSearchInput();
+  setupSharedForms();
 
-  document.getElementById('save-lesson-btn')?.addEventListener('click', addLesson);
+  document.getElementById('save-lesson-btn')?.addEventListener('click', () => {
+    addLesson();
+  });
 
   const activeTab = sessionStorage.getItem('study_active_tab') || 'Notes';
   switchTab(activeTab);
@@ -522,5 +843,6 @@ document.addEventListener('DOMContentLoaded', () => {
   syncSortUi();
   renderCategoryFilters();
   renderCategoriesSection();
+  renderSharedSections();
   renderLessons();
 });

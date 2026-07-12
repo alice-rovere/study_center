@@ -3,6 +3,7 @@
  */
 
 const STORAGE_KEY = 'study_lessons_v1';
+const SHARED_KEY = 'study_shared_knowledge_v1';
 let lesson = null;
 
 function getLessonIdFromUrl() {
@@ -26,6 +27,28 @@ function saveLessons(lessons) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons));
 }
 
+function loadSharedKnowledge() {
+  const raw = localStorage.getItem(SHARED_KEY);
+  if (!raw) {
+    return { glossary: [], qa: [], exercises: [] };
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    return {
+      glossary: Array.isArray(parsed.glossary) ? parsed.glossary : [],
+      qa: Array.isArray(parsed.qa) ? parsed.qa : [],
+      exercises: Array.isArray(parsed.exercises) ? parsed.exercises : []
+    };
+  } catch (error) {
+    return { glossary: [], qa: [], exercises: [] };
+  }
+}
+
+function saveSharedKnowledge(shared) {
+  localStorage.setItem(SHARED_KEY, JSON.stringify(shared));
+}
+
 function formatDate(dateIso) {
   const date = new Date(dateIso);
   return date.toLocaleString('it-IT', {
@@ -35,6 +58,14 @@ function formatDate(dateIso) {
     hour: '2-digit',
     minute: '2-digit'
   });
+}
+
+function formatLessonDate(dateIso) {
+  if (!dateIso) return 'Data non impostata';
+  const date = new Date(dateIso);
+  return Number.isNaN(date.getTime())
+    ? 'Data non impostata'
+    : date.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 function escapeHtml(value) {
@@ -99,6 +130,70 @@ function renderTags(tags) {
     .join('');
 }
 
+function renderPairList(containerId, entries, emptyLabel, leftKey, rightKey) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  if (!entries.length) {
+    container.innerHTML = `<p>${emptyLabel}</p>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <ul class="prose-list">
+      ${entries
+        .map(item => `<li><strong>${escapeHtml(item[leftKey] || '-')}:</strong> ${escapeHtml(item[rightKey] || '-')}</li>`)
+        .join('')}
+    </ul>
+  `;
+}
+
+function renderExercises(exercises) {
+  const container = document.getElementById('lesson-exercises-list');
+  if (!container) return;
+
+  if (!exercises.length) {
+    container.innerHTML = '<p>Nessun esercizio inserito.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <ul class="prose-list">
+      ${exercises
+        .map(ex => {
+          const safeDelivery = escapeHtml(ex.delivery || '-');
+          const safeLink = escapeHtml(ex.githubLink || '');
+          const linkHtml = safeLink
+            ? `<a href="${safeLink}" target="_blank" rel="noreferrer noopener">Repo GitHub</a>`
+            : 'Nessun link';
+          return `<li><strong>Consegna:</strong> ${safeDelivery}<br/><strong>Soluzione:</strong> ${linkHtml}</li>`;
+        })
+        .join('')}
+    </ul>
+  `;
+}
+
+function renderDeepLinks(links) {
+  const container = document.getElementById('lesson-deep-links-list');
+  if (!container) return;
+
+  if (!links.length) {
+    container.innerHTML = '<p>Nessun link di approfondimento inserito.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <ul class="prose-list">
+      ${links
+        .map(link => {
+          const safeLink = escapeHtml(link);
+          return `<li><a href="${safeLink}" target="_blank" rel="noreferrer noopener">${safeLink}</a></li>`;
+        })
+        .join('')}
+    </ul>
+  `;
+}
+
 function showNotFoundState() {
   const mainCards = document.querySelectorAll('.col-main .card');
   mainCards.forEach(card => {
@@ -121,27 +216,73 @@ function renderLesson() {
   const title = document.getElementById('lesson-title');
   const category = document.getElementById('lesson-category');
   const breadcrumb = document.getElementById('breadcrumb-current');
+  const lessonDate = document.getElementById('lesson-date');
   const created = document.getElementById('lesson-created');
   const updated = document.getElementById('lesson-updated');
   const notesCount = document.getElementById('lesson-notes-count');
   const importance = document.getElementById('lesson-importance');
+  const slideLink = document.getElementById('lesson-slide-link');
+  const transcription = document.getElementById('lesson-transcription');
 
   if (title) title.textContent = lesson.lessonTitle;
   if (category) category.textContent = lesson.category;
   if (breadcrumb) breadcrumb.textContent = lesson.lessonTitle;
+  if (lessonDate) lessonDate.textContent = 'Lezione del ' + formatLessonDate(lesson.lessonDate);
   if (created) created.textContent = 'Creata il ' + formatDate(lesson.createdAt);
   if (updated) updated.textContent = 'Aggiornata il ' + formatDate(lesson.updatedAt);
   if (notesCount) notesCount.textContent = `${lesson.notes.length} note`;
+  if (slideLink) {
+    if (lesson.slideLink) {
+      slideLink.href = lesson.slideLink;
+      slideLink.textContent = lesson.slideLink;
+    } else {
+      slideLink.removeAttribute('href');
+      slideLink.textContent = 'Nessun link slide';
+    }
+  }
+  if (transcription) {
+    transcription.textContent = lesson.transcriptionText || 'Nessuna trascrizione caricata.';
+  }
 
   renderImportance(importance, lesson.importance || 3);
   renderNotes(lesson.notes || [], '');
   renderTags(lesson.tags || []);
+  renderPairList(
+    'lesson-qa-list',
+    lesson.questionsAnswers || [],
+    'Nessuna domanda/risposta registrata.',
+    'question',
+    'answer'
+  );
+  renderPairList(
+    'lesson-glossary-list',
+    lesson.glossary || [],
+    'Nessun termine glossario inserito.',
+    'term',
+    'definition'
+  );
+  renderExercises(lesson.exercises || []);
+  renderDeepLinks(lesson.deepLinks || []);
 }
 
 function persistCurrentLesson() {
   const lessons = loadLessons();
   const next = lessons.map(item => (item.lessonId === lesson.lessonId ? lesson : item));
   saveLessons(next);
+}
+
+function syncSharedFromLesson(type, payload) {
+  const shared = loadSharedKnowledge();
+  if (type === 'glossary') {
+    shared.glossary.unshift({ ...payload, source: lesson.lessonTitle || 'Lezione' });
+  }
+  if (type === 'qa') {
+    shared.qa.unshift({ ...payload, source: lesson.lessonTitle || 'Lezione' });
+  }
+  if (type === 'exercises') {
+    shared.exercises.unshift({ ...payload, source: lesson.lessonTitle || 'Lezione' });
+  }
+  saveSharedKnowledge(shared);
 }
 
 function addQuickNote() {
@@ -158,13 +299,81 @@ function addQuickNote() {
   renderLesson();
 }
 
+function addQuickQa() {
+  if (!lesson) return;
+  const questionInput = document.getElementById('quick-qa-question');
+  const answerInput = document.getElementById('quick-qa-answer');
+  const question = questionInput?.value.trim() || '';
+  const answer = answerInput?.value.trim() || '';
+  if (!question || !answer) return;
+
+  lesson.questionsAnswers = Array.isArray(lesson.questionsAnswers) ? lesson.questionsAnswers : [];
+  lesson.questionsAnswers.unshift({ question, answer });
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+  syncSharedFromLesson('qa', { question, answer });
+
+  if (questionInput) questionInput.value = '';
+  if (answerInput) answerInput.value = '';
+  renderLesson();
+}
+
+function addQuickGlossary() {
+  if (!lesson) return;
+  const termInput = document.getElementById('quick-glossary-term');
+  const definitionInput = document.getElementById('quick-glossary-definition');
+  const term = termInput?.value.trim() || '';
+  const definition = definitionInput?.value.trim() || '';
+  if (!term || !definition) return;
+
+  lesson.glossary = Array.isArray(lesson.glossary) ? lesson.glossary : [];
+  lesson.glossary.unshift({ term, definition });
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+  syncSharedFromLesson('glossary', { term, definition });
+
+  if (termInput) termInput.value = '';
+  if (definitionInput) definitionInput.value = '';
+  renderLesson();
+}
+
+function addQuickExercise() {
+  if (!lesson) return;
+  const deliveryInput = document.getElementById('quick-exercise-delivery');
+  const linkInput = document.getElementById('quick-exercise-link');
+  const delivery = deliveryInput?.value.trim() || '';
+  const githubLink = linkInput?.value.trim() || '';
+  if (!delivery) return;
+
+  lesson.exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
+  lesson.exercises.unshift({ delivery, githubLink });
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+  syncSharedFromLesson('exercises', { delivery, githubLink });
+
+  if (deliveryInput) deliveryInput.value = '';
+  if (linkInput) linkInput.value = '';
+  renderLesson();
+}
+
 function copySummary() {
   if (!lesson) return;
 
   const payload = [
+    `Data Lezione: ${formatLessonDate(lesson.lessonDate)}`,
     `Lezione: ${lesson.lessonTitle}`,
     `Categoria: ${lesson.category}`,
+    `Slide: ${lesson.slideLink || '-'}`,
+    `Trascrizione: ${(lesson.transcriptionText || '').slice(0, 500) || '-'}`,
     `Tag: ${(lesson.tags || []).join(', ') || '-'}`,
+    'Domande/Risposte:',
+    ...((lesson.questionsAnswers || []).map(item => `- ${item.question || '-'} => ${item.answer || '-'}`) || ['-']),
+    'Glossario:',
+    ...((lesson.glossary || []).map(item => `- ${item.term || '-'}: ${item.definition || '-'}`) || ['-']),
+    'Esercizi:',
+    ...((lesson.exercises || []).map(item => `- ${item.delivery || '-'} | ${item.githubLink || '-'}`) || ['-']),
+    'Link approfondimenti:',
+    ...((lesson.deepLinks || []).map(item => `- ${item}`) || ['-']),
     '---',
     ...(lesson.notes || [])
   ].join('\n');
@@ -203,5 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.getElementById('save-quick-note-btn')?.addEventListener('click', addQuickNote);
+  document.getElementById('save-quick-qa-btn')?.addEventListener('click', addQuickQa);
+  document.getElementById('save-quick-glossary-btn')?.addEventListener('click', addQuickGlossary);
+  document.getElementById('save-quick-exercise-btn')?.addEventListener('click', addQuickExercise);
   document.getElementById('copy-summary-btn')?.addEventListener('click', copySummary);
 });

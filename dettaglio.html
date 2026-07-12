@@ -28,6 +28,18 @@
           <span class="material-symbols-outlined">description</span>
           <span>Lezioni</span>
         </a>
+        <a class="nav-item" href="index.html" onclick="return goToTab('Glossary')">
+          <span class="material-symbols-outlined">menu_book</span>
+          <span>Glossario</span>
+        </a>
+        <a class="nav-item" href="index.html" onclick="return goToTab('QA')">
+          <span class="material-symbols-outlined">question_answer</span>
+          <span>Q&A</span>
+        </a>
+        <a class="nav-item" href="index.html" onclick="return goToTab('Exercises')">
+          <span class="material-symbols-outlined">exercise</span>
+          <span>Esercizi</span>
+        </a>
         <a class="nav-item" href="index.html" onclick="return goToTab('Categories')">
           <span class="material-symbols-outlined">folder_open</span>
           <span>Categorie</span>
@@ -89,13 +101,10 @@
                 <h2 class="detail-title" id="lesson-title">Titolo lezione</h2>
                 <div class="detail-meta-row">
                   <div class="meta-item">
-                    <span class="material-symbols-outlined">event</span>
-                    <span id="lesson-created">-</span>
+                    <span class="material-symbols-outlined">event_available</span>
+                    <span id="lesson-date">-</span>
                   </div>
-                  <div class="meta-item">
-                    <span class="material-symbols-outlined">update</span>
-                    <span id="lesson-updated">-</span>
-                  </div>
+                  
                   <div class="meta-item">
                     <span class="material-symbols-outlined">notes</span>
                     <span id="lesson-notes-count">0 note</span>
@@ -111,6 +120,69 @@
               </div>
               <div class="prose-block" id="lesson-notes-list"></div>
             </div>
+
+            <div class="card detail-card-inner">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker secondary"></span>
+                <h3 class="detail-section-title">Slide e Trascrizione</h3>
+              </div>
+              <div class="prose-block">
+                <p>
+                  <strong>Slide:</strong>
+                  <a id="lesson-slide-link" href="#" target="_blank" rel="noreferrer noopener">Apri slide</a>
+                </p>
+                <p><strong>Trascrizione:</strong></p>
+                <div id="lesson-transcription" class="resource-meta">Nessuna trascrizione caricata.</div>
+              </div>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker tertiary"></span>
+                <h3 class="detail-section-title">Domande emerse / Risposte</h3>
+              </div>
+              <div class="prose-block" id="lesson-qa-list"></div>
+              <div class="panel-form-group" style="gap: 10px; margin-top: 12px;">
+                <textarea class="panel-textarea" id="quick-qa-question" rows="2" placeholder="Nuova domanda"></textarea>
+                <textarea class="panel-textarea" id="quick-qa-answer" rows="2" placeholder="Nuova risposta"></textarea>
+                <button class="btn-primary" id="save-quick-qa-btn" type="button">
+                  <span class="material-symbols-outlined">add</span>
+                  Aggiungi Q&A
+                </button>
+              </div>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker primary"></span>
+                <h3 class="detail-section-title">Glossario</h3>
+              </div>
+              <div class="prose-block" id="lesson-glossary-list"></div>
+              <div class="panel-form-group" style="gap: 10px; margin-top: 12px;">
+                <input class="panel-input" id="quick-glossary-term" placeholder="Termine" type="text" />
+                <textarea class="panel-textarea" id="quick-glossary-definition" rows="2" placeholder="Definizione"></textarea>
+                <button class="btn-primary" id="save-quick-glossary-btn" type="button">
+                  <span class="material-symbols-outlined">add</span>
+                  Aggiungi termine
+                </button>
+              </div>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker secondary"></span>
+                <h3 class="detail-section-title">Esercizi</h3>
+              </div>
+              <div class="prose-block" id="lesson-exercises-list"></div>
+              <div class="panel-form-group" style="gap: 10px; margin-top: 12px;">
+                <textarea class="panel-textarea" id="quick-exercise-delivery" rows="3" placeholder="Consegna esercizio"></textarea>
+                <input class="panel-input" id="quick-exercise-link" placeholder="https://github.com/..." type="url" />
+                <button class="btn-primary" id="save-quick-exercise-btn" type="button">
+                  <span class="material-symbols-outlined">add</span>
+                  Aggiungi esercizio
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="col-side">
@@ -120,6 +192,14 @@
                 <h3 class="detail-section-title">Tag Lezione</h3>
               </div>
               <div class="tags-container" id="lesson-tags"></div>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker secondary"></span>
+                <h3 class="detail-section-title">Link Approfondimenti</h3>
+              </div>
+              <div class="prose-block" id="lesson-deep-links-list"></div>
             </div>
 
             <div class="card detail-card-inner">

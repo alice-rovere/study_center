@@ -29,6 +29,18 @@
           <span class="material-symbols-outlined">description</span>
           <span>Lezioni</span>
         </a>
+        <a class="nav-item" id="nav-Glossary" onclick="switchTab('Glossary')">
+          <span class="material-symbols-outlined">menu_book</span>
+          <span>Glossario</span>
+        </a>
+        <a class="nav-item" id="nav-QA" onclick="switchTab('QA')">
+          <span class="material-symbols-outlined">question_answer</span>
+          <span>Q&A</span>
+        </a>
+        <a class="nav-item" id="nav-Exercises" onclick="switchTab('Exercises')">
+          <span class="material-symbols-outlined">exercise</span>
+          <span>Esercizi</span>
+        </a>
         <a class="nav-item" id="nav-Categories" onclick="switchTab('Categories')">
           <span class="material-symbols-outlined">folder_open</span>
           <span>Categorie</span>
@@ -84,6 +96,93 @@
           </div>
 
           <div class="resource-grid" id="categories-list"></div>
+        </section>
+
+        <section class="resources-section hidden" id="section-Glossary">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Glossario Condiviso</h2>
+              <p class="section-subtitle">Termini inseriti dalle lezioni e manualmente</p>
+            </div>
+          </div>
+
+          <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr;">
+            <div class="card resource-card">
+              <h3 class="resource-title">Nuovo termine</h3>
+              <div class="panel-form-group" style="margin-top: 16px;">
+                <input class="panel-input" id="manual-glossary-term" placeholder="Termine" type="text" />
+              </div>
+              <div class="panel-form-group" style="margin-top: 12px;">
+                <textarea class="panel-textarea" id="manual-glossary-definition" placeholder="Definizione" rows="4"></textarea>
+              </div>
+              <button class="btn-primary" id="add-manual-glossary-btn" style="margin-top: 16px;" type="button">
+                <span class="material-symbols-outlined">add</span>
+                Aggiungi termine
+              </button>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="prose-block" id="shared-glossary-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="resources-section hidden" id="section-QA">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Q&A Condiviso</h2>
+              <p class="section-subtitle">Domande e risposte da tutte le lezioni</p>
+            </div>
+          </div>
+
+          <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr;">
+            <div class="card resource-card">
+              <h3 class="resource-title">Nuova Q&A</h3>
+              <div class="panel-form-group" style="margin-top: 16px;">
+                <textarea class="panel-textarea" id="manual-qa-question" placeholder="Domanda" rows="3"></textarea>
+              </div>
+              <div class="panel-form-group" style="margin-top: 12px;">
+                <textarea class="panel-textarea" id="manual-qa-answer" placeholder="Risposta" rows="4"></textarea>
+              </div>
+              <button class="btn-primary" id="add-manual-qa-btn" style="margin-top: 16px;" type="button">
+                <span class="material-symbols-outlined">add</span>
+                Aggiungi Q&A
+              </button>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="prose-block" id="shared-qa-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="resources-section hidden" id="section-Exercises">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Esercizi Condivisi</h2>
+              <p class="section-subtitle">Consegne e soluzioni GitHub aggregate</p>
+            </div>
+          </div>
+
+          <div class="resource-grid" style="grid-template-columns: minmax(280px, 420px) 1fr;">
+            <div class="card resource-card">
+              <h3 class="resource-title">Nuovo esercizio</h3>
+              <div class="panel-form-group" style="margin-top: 16px;">
+                <textarea class="panel-textarea" id="manual-exercise-delivery" placeholder="Consegna esercizio" rows="4"></textarea>
+              </div>
+              <div class="panel-form-group" style="margin-top: 12px;">
+                <input class="panel-input" id="manual-exercise-link" placeholder="https://github.com/..." type="url" />
+              </div>
+              <button class="btn-primary" id="add-manual-exercise-btn" style="margin-top: 16px;" type="button">
+                <span class="material-symbols-outlined">add</span>
+                Aggiungi esercizio
+              </button>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="prose-block" id="shared-exercises-list"></div>
+            </div>
+          </div>
         </section>
 
         <section class="links-section hidden" id="section-Links">
@@ -153,8 +252,23 @@
 
       <div class="panel-body">
         <div class="panel-form-group">
+          <label class="panel-form-label" for="lesson-date">Data Lezione</label>
+          <input class="panel-input" id="lesson-date" type="date" />
+        </div>
+
+        <div class="panel-form-group">
           <label class="panel-form-label" for="lesson-title">Titolo Lezione</label>
           <input class="panel-input" id="lesson-title" placeholder="es. React - useEffect e fetch" type="text" />
+        </div>
+
+        <div class="panel-form-group">
+          <label class="panel-form-label" for="lesson-slide-link">Slide (link)</label>
+          <input class="panel-input" id="lesson-slide-link" placeholder="https://..." type="url" />
+        </div>
+
+        <div class="panel-form-group">
+          <label class="panel-form-label" for="lesson-transcription-file">Trascrizione (file txt)</label>
+          <input class="panel-input" id="lesson-transcription-file" accept=".txt,text/plain" type="file" />
         </div>
 
         <div class="panel-form-group">
@@ -179,6 +293,30 @@
           <label class="panel-form-label" for="lesson-notes">Appunti della lezione</label>
           <textarea class="panel-textarea" id="lesson-notes"
             placeholder="Scrivi gli appunti della singola lezione..." rows="6"></textarea>
+        </div>
+
+        <div class="panel-form-group">
+          <label class="panel-form-label" for="lesson-qa">Domande emerse / Risposte</label>
+          <textarea class="panel-textarea" id="lesson-qa"
+            placeholder="Una riga per voce: Domanda | Risposta" rows="4"></textarea>
+        </div>
+
+        <div class="panel-form-group">
+          <label class="panel-form-label" for="lesson-glossary">Glossario</label>
+          <textarea class="panel-textarea" id="lesson-glossary"
+            placeholder="Una riga per voce: Termine | Definizione" rows="4"></textarea>
+        </div>
+
+        <div class="panel-form-group">
+          <label class="panel-form-label" for="lesson-exercises">Esercizi</label>
+          <textarea class="panel-textarea" id="lesson-exercises"
+            placeholder="Una riga per voce: Consegna esercizio | https://github.com/..." rows="4"></textarea>
+        </div>
+
+        <div class="panel-form-group">
+          <label class="panel-form-label" for="lesson-deep-links">Link approfondimenti</label>
+          <textarea class="panel-textarea" id="lesson-deep-links"
+            placeholder="Un link per riga" rows="4"></textarea>
         </div>
 
         <div class="panel-form-group">
