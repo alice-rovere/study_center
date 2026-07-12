@@ -60,8 +60,7 @@ function seedLessons() {
         'Controllare il contrasto colore con strumenti dedicati.'
       ],
       createdAt: new Date('2026-07-01T09:10:00').toISOString(),
-      updatedAt: new Date('2026-07-01T11:40:00').toISOString(),
-      favorite: false
+      updatedAt: new Date('2026-07-01T11:40:00').toISOString()
     },
     {
       lessonId: crypto.randomUUID(),
@@ -75,8 +74,7 @@ function seedLessons() {
         'Evitare dipendenze mancanti che causano stale closures.'
       ],
       createdAt: new Date('2026-07-05T10:00:00').toISOString(),
-      updatedAt: new Date('2026-07-05T10:45:00').toISOString(),
-      favorite: true
+      updatedAt: new Date('2026-07-05T10:45:00').toISOString()
     }
   ];
 }
@@ -205,16 +203,12 @@ function renderLessons() {
         </div>
         <div class="resource-actions">
           <a class="btn-secondary" href="dettaglio.html?lessonId=${encodeURIComponent(lesson.lessonId)}" style="text-decoration:none;">Apri</a>
-          <button class="btn-primary" type="button" onclick="toggleFavorite('${lesson.lessonId}')">
-            <span class="material-symbols-outlined">${lesson.favorite ? 'star' : 'star_outline'}</span>
-            Preferita
-          </button>
-        </div>
-        <div class="resource-actions" style="margin-top: 12px;">
-          <button class="btn-secondary" type="button" onclick="editLesson('${lesson.lessonId}')">
+          <button class="btn-primary" type="button" onclick="editLesson('${lesson.lessonId}')">
             <span class="material-symbols-outlined">edit</span>
             Modifica
           </button>
+        </div>
+        <div class="resource-actions" style="margin-top: 12px;">
           <button class="btn-danger" type="button" onclick="deleteLesson('${lesson.lessonId}')">
             <span class="material-symbols-outlined">delete</span>
             Elimina
@@ -308,16 +302,6 @@ function renderCategoriesSection() {
       filterByCategory(category);
     });
   });
-}
-
-function toggleFavorite(lessonId) {
-  lessons = lessons.map(lesson =>
-    lesson.lessonId === lessonId
-      ? { ...lesson, favorite: !lesson.favorite, updatedAt: new Date().toISOString() }
-      : lesson
-  );
-  saveLessons();
-  renderLessons();
 }
 
 function editLesson(lessonId) {
@@ -430,8 +414,7 @@ function addLesson() {
       .map(line => line.trim())
       .filter(Boolean),
     createdAt: now,
-    updatedAt: now,
-    favorite: false
+    updatedAt: now
   };
 
   lessons.unshift(lesson);
@@ -518,7 +501,6 @@ function escapeHtml(value) {
     .replace(/'/g, '&#039;');
 }
 
-window.toggleFavorite = toggleFavorite;
 window.editLesson = editLesson;
 window.deleteLesson = deleteLesson;
 window.filterByCategory = filterByCategory;

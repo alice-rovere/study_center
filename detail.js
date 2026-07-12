@@ -125,7 +125,6 @@ function renderLesson() {
   const updated = document.getElementById('lesson-updated');
   const notesCount = document.getElementById('lesson-notes-count');
   const importance = document.getElementById('lesson-importance');
-  const favoriteIcon = document.getElementById('favorite-icon');
 
   if (title) title.textContent = lesson.lessonTitle;
   if (category) category.textContent = lesson.category;
@@ -133,7 +132,6 @@ function renderLesson() {
   if (created) created.textContent = 'Creata il ' + formatDate(lesson.createdAt);
   if (updated) updated.textContent = 'Aggiornata il ' + formatDate(lesson.updatedAt);
   if (notesCount) notesCount.textContent = `${lesson.notes.length} note`;
-  if (favoriteIcon) favoriteIcon.textContent = lesson.favorite ? 'star' : 'star_outline';
 
   renderImportance(importance, lesson.importance || 3);
   renderNotes(lesson.notes || [], '');
@@ -176,14 +174,6 @@ function copySummary() {
   });
 }
 
-function toggleFavorite() {
-  if (!lesson) return;
-  lesson.favorite = !lesson.favorite;
-  lesson.updatedAt = new Date().toISOString();
-  persistCurrentLesson();
-  renderLesson();
-}
-
 function goToTab(tab) {
   sessionStorage.setItem('study_active_tab', tab);
   return true;
@@ -214,5 +204,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('save-quick-note-btn')?.addEventListener('click', addQuickNote);
   document.getElementById('copy-summary-btn')?.addEventListener('click', copySummary);
-  document.getElementById('toggle-favorite-btn')?.addEventListener('click', toggleFavorite);
 });

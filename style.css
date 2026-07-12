@@ -238,29 +238,6 @@ body {
   transform: translateY(-1px);
 }
 
-.sidebar-secondary-links {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
-  transition: color 0.2s ease;
-}
-
-.sidebar-link:hover {
-  color: var(--inverse-on-surface);
-}
-
 /* Main Workspace */
 .main-workspace {
   margin-left: var(--sidebar-width);
