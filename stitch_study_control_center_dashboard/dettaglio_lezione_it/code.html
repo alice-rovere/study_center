@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang="it" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">try{
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed-variant": "#3f465c",
+                      "on-tertiary": "#ffffff",
+                      "primary": "#006c49",
+                      "on-surface": "#191c1e",
+                      "tertiary-container": "#9ba2bb",
+                      "on-error": "#ffffff",
+                      "primary-fixed-dim": "#4edea3",
+                      "on-secondary-container": "#fffbff",
+                      "surface-container-low": "#f2f4f6",
+                      "on-primary-fixed-variant": "#005236",
+                      "secondary-fixed-dim": "#d2bbff",
+                      "tertiary": "#565e74",
+                      "inverse-on-surface": "#eff1f3",
+                      "primary-container": "#10b981",
+                      "outline": "#6c7a71",
+                      "tertiary-fixed-dim": "#bec6e0",
+                      "surface-dim": "#d8dadc",
+                      "on-secondary-fixed": "#25005a",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed": "#131b2e",
+                      "error-container": "#ffdad6",
+                      "primary-fixed": "#6ffbbe",
+                      "surface-container": "#eceef0",
+                      "surface": "#f7f9fb",
+                      "on-secondary": "#ffffff",
+                      "surface-container-highest": "#e0e3e5",
+                      "secondary": "#712ae2",
+                      "tertiary-fixed": "#dae2fd",
+                      "on-background": "#191c1e",
+                      "secondary-fixed": "#eaddff",
+                      "secondary-container": "#8a4cfc",
+                      "surface-bright": "#f7f9fb",
+                      "outline-variant": "#bbcabf",
+                      "inverse-primary": "#4edea3",
+                      "error": "#ba1a1a",
+                      "on-error-container": "#93000a",
+                      "on-primary-fixed": "#002113",
+                      "surface-tint": "#006c49",
+                      "on-surface-variant": "#3c4a42",
+                      "surface-variant": "#e0e3e5",
+                      "background": "#f7f9fb",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container-high": "#e6e8ea",
+                      "on-tertiary-container": "#31394d",
+                      "on-secondary-fixed-variant": "#5a00c6",
+                      "inverse-surface": "#2d3133",
+                      "on-primary-container": "#00422b"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-md": "16px",
+                      "container-max": "1440px",
+                      "stack-lg": "24px",
+                      "stack-sm": "8px",
+                      "margin-page": "32px",
+                      "gutter": "24px",
+                      "sidebar-width": "280px"
+              },
+              "fontFamily": {
+                      "label-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-xl": ["Inter"],
+                      "headline-lg-mobile": ["Inter"]
+              },
+              "fontSize": {
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    }catch(_e){}</script></head><body class="bg-surface text-on-surface">
+<!-- Fixed SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[280px] bg-inverse-surface border-r border-outline-variant flex flex-col py-stack-lg z-50">
+<div class="px-6 mb-10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;" data-original-icon="auto_stories">auto_stories</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary-fixed-variant leading-none">ScholarHub</h1>
+<p class="text-label-sm text-surface-container-highest opacity-70">Centro di Controllo Studente</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 bg-primary/10 text-primary border-l-4 border-primary" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month" style="font-variation-settings: &quot;FILL&quot; 1;">calendar_month</span>
+<span class="font-label-md text-label-md">Calendario</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="folder_open">folder_open</span>
+<span class="font-label-md text-label-md">Risorse</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="link">link</span>
+<span class="font-label-md text-label-md">Link Utili</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md">Impostazioni</span>
+</a>
+</nav>
+<div class="px-4 mt-auto space-y-1">
+<button class="w-full mb-6 py-3 px-4 bg-primary text-white rounded-xl font-label-md text-label-md flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:brightness-110 transition-all">
+<span class="material-symbols-outlined">add_circle</span>
+                Nuova Sessione di Studio
+            </button>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-label-md text-label-md">Aiuto</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="ml-[280px] min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 w-full h-20 bg-surface border-b border-surface-container-highest flex justify-between items-center px-margin-page z-40">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full focus:ring-2 focus:ring-primary text-body-md" placeholder="Cerca lezioni, materiali..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<button class="p-2 hover:bg-surface-container rounded-full transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+</div>
+<div class="h-8 w-px bg-surface-container-highest"></div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<p class="font-label-md text-label-md">Marco Rossi</p>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-wider">Studente Premium</p>
+</div>
+<img class="w-10 h-10 rounded-full border-2 border-primary-container object-cover" data-alt="A professional profile headshot of a young adult male student with a friendly expression, wearing a casual navy sweater. The background is a clean, bright, and minimalist academic study space with soft-focus books and a desk lamp. The overall lighting is warm, natural, and indicates a productive daytime environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8CE1UAQFQAy4_kVDiPO9aCx9NTqbBHMltog3Zw8geIerIErRHB45oe-w4pvjaRgJlrH35Kn6auPYTcWmtK4sBwxP0PTR8lXcxCj4_mmtBi2NbbivIVZUjE-Wh_hxAyhVKY1oaK4HP9uyr0gJ7yeR7uvajNeuVJUNpJfooIZCnWIcsAFTQtJDwbYhxXwdP4w0Bd_4NnyKFZGMurbHLpFyDBBb6zkxy06O43jhm_bmBBfn22jTuvLSYzg">
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<main class="p-margin-page max-w-container-max mx-auto w-full">
+<!-- Breadcrumbs & Actions -->
+<div class="flex justify-between items-center mb-8">
+<nav class="flex items-center gap-2 text-on-surface-variant font-label-md">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-sm">calendar_today</span>
+                        Calendario
+                    </a>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="text-primary">Dettaglio Lezione</span>
+</nav>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 flex items-center gap-2 text-on-surface-variant border border-outline-variant rounded-lg hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined">edit</span>
+                        Modifica
+                    </button>
+<button class="px-6 py-2 bg-primary text-white rounded-lg font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+<span class="material-symbols-outlined" data-original-icon="arrow">arrow_back</span>
+                        Torna al Calendario
+                    </button>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Main Lesson Info (8 cols) -->
+<div class="col-span-12 lg:col-span-8 space-y-gutter">
+<!-- Header Card -->
+<div class="bg-white rounded-[24px] p-8 shadow-sm border border-outline-variant/30 overflow-hidden relative">
+<!-- Decorative gradient background -->
+<div class="absolute -top-24 -right-24 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="relative z-10">
+<div class="flex items-start justify-between mb-4">
+<span class="px-3 py-1 bg-secondary/10 text-secondary rounded-full font-label-md text-xs uppercase tracking-widest">Sviluppo Backend</span>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
+<span class="material-symbols-outlined">star</span>
+<span class="ml-2 font-label-md text-on-surface-variant">(4/5)</span>
+</div>
+</div>
+<h2 class="font-headline-xl text-headline-xl text-on-surface mb-2">Introduzione a React Backend</h2>
+<div class="flex flex-wrap gap-6 text-on-surface-variant font-label-md mt-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">event</span>
+                                    Mercoledì, 24 Ottobre 2023
+                                </div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">schedule</span>
+                                    14:30 - 16:30 (2 ore)
+                                </div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">location_on</span>
+                                    Aula Virtuale A
+                                </div>
+<div class="flex items-center gap-3 ml-auto border-l border-outline-variant/30 pl-6">
+    <span class="text-xs uppercase tracking-widest opacity-70">Stato:</span>
+    <div class="flex bg-surface-container-low p-1 rounded-lg border border-outline-variant/30">
+        <button class="px-3 py-1 rounded-md text-xs font-bold bg-primary text-white shadow-sm transition-all">
+            Presenza Live
+        </button>
+        <button class="px-3 py-1 rounded-md text-xs font-semibold text-on-surface-variant hover:bg-surface-container transition-all">
+            Assente
+        </button>
+    </div>
+</div></div>
+</div>
+</div>
+<!-- Description Section -->
+<div class="bg-white rounded-[24px] p-8 shadow-sm border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-6">
+<span class="w-1 h-6 bg-primary rounded-full"></span>
+<h3 class="text-label-md uppercase tracking-widest text-on-surface-variant">Sintesi della Lezione</h3>
+</div>
+<div class="prose prose-emerald max-w-none text-body-md text-on-surface-variant leading-relaxed space-y-4">
+<p class="">In questa sessione abbiamo esplorato i concetti fondamentali dell'integrazione di React con architetture backend. Il focus principale è stato posto sull'utilizzo degli <strong>Hooks</strong> per la gestione delle chiamate asincrone e sulla strutturazione dei servizi API.</p>
+<p class="">Punti chiave trattati:</p>
+<ul class="list-disc pl-5 space-y-2">
+<li class="">Configurazione di Axios per le richieste HTTP.</li>
+<li class="">Gestione dello stato globale per il caching delle risposte.</li>
+<li class="">Implementazione di Error Boundaries per la resilienza dell'interfaccia.</li>
+<li class="">Pattern di autenticazione JWT lato client.</li>
+</ul>
+</div>
+</div>
+<!-- Resources Area -->
+<div class="bg-white rounded-[24px] p-8 shadow-sm border border-outline-variant/30">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-2">
+<span class="w-1 h-6 bg-primary rounded-full"></span>
+<h3 class="text-label-md uppercase tracking-widest text-on-surface-variant">Materiali Didattici</h3>
+</div>
+<button class="text-primary font-label-md flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined">download_for_offline</span>
+                                Scarica tutti
+                            </button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Resource Item -->
+<div class="group p-4 border border-outline-variant rounded-2xl hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer flex items-center gap-4">
+<div class="w-12 h-12 bg-error/10 text-error rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-size: 28px;">picture_as_pdf</span>
+</div>
+<div class="flex-1 overflow-hidden">
+<p class="font-label-md text-on-surface truncate">Slide_Introduzione_React_BE.pdf</p>
+<p class="text-xs text-on-surface-variant">4.2 MB • Documento PDF</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">visibility</span>
+</div>
+<!-- Resource Item -->
+<div class="group p-4 border border-outline-variant rounded-2xl hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer flex items-center gap-4">
+<div class="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-size: 28px;">image</span>
+</div>
+<div class="flex-1 overflow-hidden">
+<p class="font-label-md text-on-surface truncate">Schema_Architettura_App.png</p>
+<p class="text-xs text-on-surface-variant">1.8 MB • Immagine</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">visibility</span>
+</div>
+<!-- Resource Item -->
+<div class="group p-4 border border-outline-variant rounded-2xl hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer flex items-center gap-4">
+<div class="w-12 h-12 bg-tertiary-fixed-dim/30 text-tertiary rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-size: 28px;">code_blocks</span>
+</div>
+<div class="flex-1 overflow-hidden">
+<p class="font-label-md text-on-surface truncate">Frammento_Codice_API_Client.zip</p>
+<p class="text-xs text-on-surface-variant">0.5 MB • Archivio</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">download</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Sidebar Content (4 cols) -->
+<div class="col-span-12 lg:col-span-4 space-y-gutter">
+<!-- Self-Assessment / Understanding -->
+<div class="bg-primary text-white rounded-[24px] p-8 shadow-lg shadow-primary/20">
+    <div class="flex items-center gap-2 mb-6">
+        <span class="w-1 h-6 bg-white/30 rounded-full"></span>
+        <h3 class="text-label-md uppercase tracking-widest opacity-90">Domande da Approfondire</h3>
+    </div>
+    <ul class="space-y-4">
+        <li class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary-fixed-dim mt-0.5">help</span>
+            <p class="text-sm leading-relaxed">Come gestire il caching globale con React Query?</p>
+        </li>
+        <li class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary-fixed-dim mt-0.5">help</span>
+            <p class="text-sm leading-relaxed">Quali sono le migliori pratiche per l'autenticazione JWT?</p>
+        </li>
+        <li class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary-fixed-dim mt-0.5">help</span>
+            <p class="text-sm leading-relaxed">Differenza tra useMemo e useCallback in questo contesto?</p>
+        </li>
+    </ul>
+    <button class="mt-8 w-full py-2 border border-white/20 rounded-lg text-xs font-label-md hover:bg-white/10 transition-colors">
+        Aggiungi Domanda
+    </button>
+</div>
+<!-- External Links -->
+<div class="bg-white rounded-[24px] p-8 shadow-sm border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-6">
+<span class="w-1 h-6 bg-secondary rounded-full"></span>
+<h3 class="text-label-md uppercase tracking-widest text-on-surface-variant">Link Utili</h3>
+</div>
+<ul class="space-y-4">
+<li class="">
+<a class="flex items-start gap-3 p-3 rounded-xl hover:bg-surface transition-all group" href="#">
+<span class="material-symbols-outlined text-secondary mt-0.5">language</span>
+<div>
+<p class="font-label-md text-on-surface group-hover:text-secondary">Documentazione Ufficiale React</p>
+<p class="text-xs text-on-surface-variant truncate w-48">reactjs.org/docs/getting-started</p>
+</div>
+</a>
+</li>
+<li class="">
+<a class="flex items-start gap-3 p-3 rounded-xl hover:bg-surface transition-all group" href="#">
+<span class="material-symbols-outlined text-secondary mt-0.5">smart_display</span>
+<div>
+<p class="font-label-md text-on-surface group-hover:text-secondary">Tutorial Axios &amp; Hooks</p>
+<p class="text-xs text-on-surface-variant truncate w-48">youtube.com/watch?v=API-Call</p>
+</div>
+</a>
+</li>
+<li class="">
+<a class="flex items-start gap-3 p-3 rounded-xl hover:bg-surface transition-all group" href="#">
+<span class="material-symbols-outlined text-secondary mt-0.5">article</span>
+<div>
+<p class="font-label-md text-on-surface group-hover:text-secondary">Migliori Pratiche Integrazione Backend</p>
+<p class="text-xs text-on-surface-variant truncate w-48">medium.com/engineering/react-be</p>
+</div>
+</a>
+</li>
+</ul>
+</div>
+<!-- Tags Section -->
+<div class="bg-white rounded-[24px] p-8 shadow-sm border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-6">
+<span class="w-1 h-6 bg-on-tertiary-container rounded-full"></span>
+<h3 class="text-label-md uppercase tracking-widest text-on-surface-variant">Tag di Riferimento</h3>
+</div>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-semibold">#ReactJS</span>
+<span class="px-3 py-1.5 bg-secondary/10 text-secondary rounded-full text-xs font-semibold">#Backend</span>
+<span class="px-3 py-1.5 bg-on-tertiary-container/10 text-on-tertiary-container rounded-full text-xs font-semibold">#API</span>
+<span class="px-3 py-1.5 bg-error/10 text-error rounded-full text-xs font-semibold">#Hooks</span>
+<span class="px-3 py-1.5 bg-surface-container-highest text-on-surface-variant rounded-full text-xs font-semibold">#JavaScript</span>
+<span class="px-3 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-semibold">#Axios</span>
+</div>
+</div>
+<!-- Reminder Card -->
+<div class="relative rounded-[24px] overflow-hidden aspect-video group">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="A focused close-up of a modern, sleek laptop screen displaying colorful code syntax on a dark mode editor. The laptop sits on a minimal wooden desk next to a steaming cup of coffee and a small succulent plant. Soft, atmospheric morning light streams from a nearby window, creating a serene and intellectually stimulating workspace." style="background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuD_QwwFXNGkYg9syAap6KMjfYpFOou4G7j-iiPrq_XouHIN6Gn3zQh45AYZGJy1boEVtZGPqzevL2KCtADUpiNTUB8TBPG5d2r7-_KDReCkwUMPxhafRGAP9gM56upxNR46QLY29-wpd11KsyQFtFSsStIWmBz4h1k7XlpntvgJEzpWn_zZOTuQqPUQ4sqTNpM8OqSfYqmOeCUek5sunft2pdOabqEZrPp4Qw8efbW3xg-nRBFYs0fgtw&quot;);"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 flex flex-col justify-end">
+<p class="text-white/80 text-xs font-label-md uppercase tracking-widest mb-1">Prossimo Obiettivo</p>
+<h4 class="text-white font-bold text-lg leading-tight">Revisione Progetto Finale</h4>
+<p class="text-white/60 text-xs mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">alarm</span>
+                                Tra 2 giorni
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Floating Action for Quick Note -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-secondary text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all z-50 group">
+<span class="material-symbols-outlined">note_add</span>
+<span class="absolute right-full mr-4 px-3 py-1 bg-inverse-surface text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Aggiungi Nota Rapida</span>
+</button>
+<script class="">
+        // Micro-interaction for resource items
+        document.querySelectorAll('.group').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                // Potential for haptic feedback or sound effects if desired
+            });
+        });
+
+        // Simple search animation logic placeholder
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('ring-2', 'ring-primary');
+        });</script></body></html>
