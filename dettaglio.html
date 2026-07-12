@@ -94,10 +94,6 @@
             <div class="card detail-header-card">
               <div class="decorative-blur"></div>
               <div class="detail-header-content">
-                <div class="detail-tag-row">
-                  <span class="tag-badge development-be" id="lesson-category">Categoria</span>
-                  <div class="detail-stars" id="lesson-importance"></div>
-                </div>
                 <h2 class="detail-title" id="lesson-title">Titolo lezione</h2>
                 <div class="detail-meta-row">
                   <div class="meta-item">
@@ -124,97 +120,101 @@
             <div class="card detail-card-inner">
               <div class="detail-section-title-wrapper">
                 <span class="vertical-marker secondary"></span>
-                <h3 class="detail-section-title">Slide e Trascrizione</h3>
-              </div>
-              <div class="prose-block">
-                <p>
-                  <strong>Slide:</strong>
-                  <a id="lesson-slide-link" href="#" target="_blank" rel="noreferrer noopener">Apri slide</a>
-                </p>
-                <p><strong>Trascrizione:</strong></p>
-                <div id="lesson-transcription" class="resource-meta">Nessuna trascrizione caricata.</div>
-              </div>
-            </div>
-
-            <div class="card detail-card-inner">
-              <div class="detail-section-title-wrapper">
-                <span class="vertical-marker tertiary"></span>
-                <h3 class="detail-section-title">Domande emerse / Risposte</h3>
-              </div>
-              <div class="prose-block" id="lesson-qa-list"></div>
-              <div class="panel-form-group" style="gap: 10px; margin-top: 12px;">
-                <textarea class="panel-textarea" id="quick-qa-question" rows="2" placeholder="Nuova domanda"></textarea>
-                <textarea class="panel-textarea" id="quick-qa-answer" rows="2" placeholder="Nuova risposta"></textarea>
-                <button class="btn-primary" id="save-quick-qa-btn" type="button">
-                  <span class="material-symbols-outlined">add</span>
-                  Aggiungi Q&A
-                </button>
-              </div>
-            </div>
-
-            <div class="card detail-card-inner">
-              <div class="detail-section-title-wrapper">
-                <span class="vertical-marker primary"></span>
-                <h3 class="detail-section-title">Glossario</h3>
-              </div>
-              <div class="prose-block" id="lesson-glossary-list"></div>
-              <div class="panel-form-group" style="gap: 10px; margin-top: 12px;">
-                <input class="panel-input" id="quick-glossary-term" placeholder="Termine" type="text" />
-                <textarea class="panel-textarea" id="quick-glossary-definition" rows="2" placeholder="Definizione"></textarea>
-                <button class="btn-primary" id="save-quick-glossary-btn" type="button">
-                  <span class="material-symbols-outlined">add</span>
-                  Aggiungi termine
-                </button>
-              </div>
-            </div>
-
-            <div class="card detail-card-inner">
-              <div class="detail-section-title-wrapper">
-                <span class="vertical-marker secondary"></span>
-                <h3 class="detail-section-title">Esercizi</h3>
-              </div>
-              <div class="prose-block" id="lesson-exercises-list"></div>
-              <div class="panel-form-group" style="gap: 10px; margin-top: 12px;">
-                <textarea class="panel-textarea" id="quick-exercise-delivery" rows="3" placeholder="Consegna esercizio"></textarea>
-                <input class="panel-input" id="quick-exercise-link" placeholder="https://github.com/..." type="url" />
-                <button class="btn-primary" id="save-quick-exercise-btn" type="button">
-                  <span class="material-symbols-outlined">add</span>
-                  Aggiungi esercizio
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-side">
-            <div class="side-card-primary">
-              <div class="detail-section-title-wrapper">
-                <span class="vertical-marker primary" style="background-color: rgba(255,255,255,0.4)"></span>
-                <h3 class="detail-section-title">Tag Lezione</h3>
-              </div>
-              <div class="tags-container" id="lesson-tags"></div>
-            </div>
-
-            <div class="card detail-card-inner">
-              <div class="detail-section-title-wrapper">
-                <span class="vertical-marker secondary"></span>
-                <h3 class="detail-section-title">Link Approfondimenti</h3>
+                <h3 class="detail-section-title">Link Salvati Durante la Lezione</h3>
               </div>
               <div class="prose-block" id="lesson-deep-links-list"></div>
             </div>
 
             <div class="card detail-card-inner">
               <div class="detail-section-title-wrapper">
-                <span class="vertical-marker secondary"></span>
-                <h3 class="detail-section-title">Aggiungi Nota Rapida</h3>
+                <span class="vertical-marker tertiary"></span>
+                <h3 class="detail-section-title">Domande da Ricercare e Risposte</h3>
               </div>
-              <div class="panel-form-group" style="gap: 12px;">
-                <textarea class="panel-textarea" id="quick-note" rows="4"
-                  placeholder="Scrivi una nuova nota per questa lezione..."></textarea>
-                <button class="btn-primary" id="save-quick-note-btn" type="button">
-                  <span class="material-symbols-outlined">save</span>
-                  Salva Nota
+              <div class="prose-block" id="lesson-qa-list"></div>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker primary"></span>
+                <h3 class="detail-section-title">Termini da Studiare</h3>
+              </div>
+              <div class="prose-block" id="lesson-glossary-list"></div>
+            </div>
+          </div>
+
+          <div class="col-side">
+            <div class="side-card-primary lesson-input-panel">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker primary" style="background-color: rgba(255,255,255,0.4)"></span>
+                <h3 class="detail-section-title">Inserimento Rapido</h3>
+              </div>
+
+
+              <div class="panel-form-group" style="gap: 10px; margin-top: 18px;">
+                <label class="panel-form-label panel-form-label-light" for="quick-note">Appunto</label>
+                <textarea class="panel-textarea panel-textarea-light" id="quick-note" rows="3" placeholder="Scrivi un appunto veloce..."></textarea>
+                <button class="btn-white-outline" id="save-quick-note-btn" type="button">
+                  <span class="material-symbols-outlined">note_add</span>
+                  Aggiungi appunto
                 </button>
               </div>
+
+              <div class="panel-form-group" style="gap: 10px; margin-top: 18px;">
+                <label class="panel-form-label panel-form-label-light" for="quick-deep-link">Link utile</label>
+                <input class="panel-input panel-input-light" id="quick-deep-link" type="url" placeholder="https://..." />
+                <input class="panel-input panel-input-light" id="quick-deep-link-description" type="text" placeholder="Dove porta?" />
+
+                <button class="btn-white-outline" id="save-quick-link-btn" type="button">
+                  <span class="material-symbols-outlined">link</span>
+                  Aggiungi link
+                </button>
+              </div>
+
+              <div class="panel-form-group" style="gap: 10px; margin-top: 18px;">
+                <label class="panel-form-label panel-form-label-light" for="quick-glossary-term">Termine da studiare</label>
+                <input class="panel-input panel-input-light" id="quick-glossary-term" placeholder="Termine" type="text" />
+                <button class="btn-white-outline" id="save-quick-glossary-btn" type="button">
+                  <span class="material-symbols-outlined">menu_book</span>
+                  Aggiungi termine
+                </button>
+              </div>
+
+              <div class="panel-form-group" style="gap: 10px; margin-top: 18px;">
+                <label class="panel-form-label panel-form-label-light" for="quick-qa-question">Da approfondire</label>
+                <textarea class="panel-textarea panel-textarea-light" id="quick-qa-question" rows="2" placeholder="Cosa devo chiarire dopo la lezione?"></textarea>
+                <button class="btn-white-outline" id="save-quick-qa-btn" type="button">
+                  <span class="material-symbols-outlined">help</span>
+                  Aggiungi domanda
+                </button>
+              </div>
+
+              <div class="panel-form-group" style="gap: 10px; margin-top: 18px;">
+                <label class="panel-form-label panel-form-label-light" for="quick-slide-link">Slide lezione (link)</label>
+                <input class="panel-input panel-input-light" id="quick-slide-link" type="url" placeholder="https://..." />
+                <label class="panel-form-label panel-form-label-light" for="quick-slide-file">Oppure carica file slide</label>
+                <input class="panel-input panel-input-light" id="quick-slide-file" type="file" accept=".pdf,.ppt,.pptx,.key,.odp,.zip,.rar,.7z" />
+                <button class="btn-white-outline" id="save-lesson-slide-btn" type="button">
+                  <span class="material-symbols-outlined">upload_file</span>
+                  Salva slide
+                </button>
+              </div>
+
+              <div class="panel-form-group" style="gap: 10px; margin-top: 18px;">
+                <label class="panel-form-label panel-form-label-light" for="quick-transcription-file">Trascrizione post-lezione (.txt)</label>
+                <input class="panel-input panel-input-light" id="quick-transcription-file" type="file" accept=".txt,text/plain" />
+                <button class="btn-white-outline" id="save-transcription-btn" type="button">
+                  <span class="material-symbols-outlined">article</span>
+                  Carica trascrizione
+                </button>
+              </div>
+            </div>
+
+            <div class="card detail-card-inner">
+              <div class="detail-section-title-wrapper">
+                <span class="vertical-marker secondary"></span>
+                <h3 class="detail-section-title">Materiali Lezione</h3>
+              </div>
+              <div class="prose-block" id="lesson-materials"></div>
             </div>
 
             <div class="card detail-card-inner" id="detail-empty" style="display: none;">

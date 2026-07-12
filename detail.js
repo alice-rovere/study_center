@@ -48,104 +48,297 @@ function saveSharedKnowledge(shared) {
   localStorage.setItem(SHARED_KEY, JSON.stringify(shared));
 }
 
-function renderImportance(container, importance) {
-  if (!container) return;
+function statusFromCompleteness(isComplete) {
+  return isComplete ? 'completo' : 'da-ricercare';
+}
 
-  const stars = [];
-  for (let i = 1; i <= 5; i += 1) {
-    if (i <= importance) {
-      stars.push('<span class="material-symbols-outlined fill">star</span>');
-    } else {
-      stars.push('<span class="material-symbols-outlined">star</span>');
-    }
+function computeQaStatus(item) {
+  return statusFromCompleteness(Boolean(String(item?.answer || '').trim()));
+}
+
+function computeGlossaryStatus(item) {
+  return statusFromCompleteness(Boolean(String(item?.definition || '').trim()));
+}
+
+function computeDeepLinkStatus(item) {
+  return statusFromCompleteness(Boolean(String(item?.description || '').trim()));
+}
+
+function upsertSharedEntry(collection, payload) {
+  const list = Array.isArray(collection) ? collection : [];
+  const entryId = payload.id;
+  if (!entryId) {
+    list.unshift(payload);
+    return list;
   }
 
-  stars.push(`<span class="detail-stars-label">(${importance}/5 Importanza)</span>`);
-  container.innerHTML = stars.join('');
+  const index = list.findIndex(item => item && item.id === entryId);
+  if (index >= 0) {
+    list[index] = { ...list[index], ...payload };
+  } else {
+    list.unshift(payload);
+  }
+
+  return list;
+}
+
+function removeSharedEntry(type, id) {
+  if (!id) return;
+  const shared = loadSharedKnowledge();
+
+  if (type === 'qa') {
+    shared.qa = (shared.qa || []).filter(item => item?.id !== id);
+  }
+  if (type === 'glossary') {
+    shared.glossary = (shared.glossary || []).filter(item => item?.id !== id);
+  }
+
+  saveSharedKnowledge(shared);
+}
+
+function syncSharedFromLesson(type, payload) {
+  const shared = loadSharedKnowledge();
+  const base = {
+    id: payload.id || crypto.randomUUID(),
+    ...payload,
+    source: lesson.lessonTitle || 'Lezione',
+    sourceLessonId: lesson.lessonId,
+    sourceLessonTitle: lesson.lessonTitle || 'Lezione',
+    updatedAt: new Date().toISOString()
+  };
+
+  if (type === 'qa') {
+    const status = computeQaStatus(payload);
+    shared.qa = upsertSharedEntry(shared.qa, { ...base, status });
+  }
+
+  if (type === 'glossary') {
+    const status = computeGlossaryStatus(payload);
+    shared.glossary = upsertSharedEntry(shared.glossary, { ...base, status });
+  }
+
+  saveSharedKnowledge(shared);
+}
+
+function normalizeDeepLinkItem(raw) {
+  if (typeof raw === 'string') {
+    return {
+      id: crypto.randomUUID(),
+      url: raw,
+      description: '',
+      status: 'da-ricercare',
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  return {
+    id: raw?.id || crypto.randomUUID(),
+    url: String(raw?.url || '').trim(),
+    description: String(raw?.description || '').trim(),
+    status: raw?.status || statusFromCompleteness(Boolean(String(raw?.description || '').trim())),
+    updatedAt: raw?.updatedAt || new Date().toISOString()
+  };
+}
+
+function ensureLessonCollections() {
+  if (!lesson) return;
+
+  let hasChanges = false;
+  lesson.notes = Array.isArray(lesson.notes) ? lesson.notes : [];
+  lesson.tags = Array.isArray(lesson.tags) ? lesson.tags : [];
+  lesson.glossary = Array.isArray(lesson.glossary) ? lesson.glossary : [];
+  lesson.questionsAnswers = Array.isArray(lesson.questionsAnswers) ? lesson.questionsAnswers : [];
+  lesson.deepLinks = Array.isArray(lesson.deepLinks) ? lesson.deepLinks : [];
+  lesson.slideLink = String(lesson.slideLink || '').trim();
+  lesson.slideFileName = String(lesson.slideFileName || '').trim();
+  lesson.slideFileDataUrl = String(lesson.slideFileDataUrl || '').trim();
+  lesson.transcriptionText = String(lesson.transcriptionText || '');
+
+  lesson.questionsAnswers = lesson.questionsAnswers.map(item => {
+    const next = {
+      ...item,
+      id: item?.id || crypto.randomUUID(),
+      question: String(item?.question || '').trim(),
+      answer: String(item?.answer || '').trim(),
+      status: item?.status || computeQaStatus(item),
+      updatedAt: item?.updatedAt || new Date().toISOString()
+    };
+    if (!item?.id || item?.status !== next.status) hasChanges = true;
+    return next;
+  });
+
+  lesson.glossary = lesson.glossary.map(item => {
+    const next = {
+      ...item,
+      id: item?.id || crypto.randomUUID(),
+      term: String(item?.term || '').trim(),
+      definition: String(item?.definition || '').trim(),
+      status: item?.status || computeGlossaryStatus(item),
+      updatedAt: item?.updatedAt || new Date().toISOString()
+    };
+    if (!item?.id || item?.status !== next.status) hasChanges = true;
+    return next;
+  });
+
+  const normalizedLinks = lesson.deepLinks.map(normalizeDeepLinkItem);
+  if (JSON.stringify(normalizedLinks) !== JSON.stringify(lesson.deepLinks)) {
+    hasChanges = true;
+    lesson.deepLinks = normalizedLinks;
+  }
+
+  if (hasChanges) {
+    lesson.updatedAt = new Date().toISOString();
+    persistCurrentLesson();
+  }
+}
+
+function persistCurrentLesson() {
+  const lessons = loadLessons();
+  const next = lessons.map(item => (item.lessonId === lesson.lessonId ? lesson : item));
+  saveLessons(next);
+}
+
+function readFileAsText(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Impossibile leggere il file di testo.'));
+    reader.readAsText(file);
+  });
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Impossibile leggere il file slide.'));
+    reader.readAsDataURL(file);
+  });
 }
 
 function renderNotes(notes, query) {
   const list = document.getElementById('lesson-notes-list');
   if (!list) return;
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = String(query || '').trim().toLowerCase();
+  const filtered = notes
+    .map((note, index) => ({ id: index, text: String(note || '') }))
+    .filter(item => item.text.toLowerCase().includes(normalizedQuery));
+
   if (!notes.length) {
     list.innerHTML = '<p>Nessun appunto inserito per questa lezione.</p>';
     return;
   }
 
-  const filtered = notes.filter(note => note.toLowerCase().includes(normalizedQuery));
-
-  if (filtered.length === 0) {
+  if (!filtered.length) {
     list.innerHTML = '<p>Nessuna nota trovata per il filtro attivo.</p>';
     return;
   }
 
   list.innerHTML = `
-    <ul class="prose-list">
-      ${filtered.map(note => `<li>${escapeHtml(note)}</li>`).join('')}
-    </ul>
+    <div class="entry-stack">
+      ${filtered
+        .map(
+          item => `
+            <article class="detail-entry">
+              <p class="detail-entry-text">${escapeHtml(item.text)}</p>
+              <div class="detail-entry-actions">
+                <button class="btn-danger btn-inline-action delete-note-btn" data-note-index="${item.id}" type="button">
+                  <span class="material-symbols-outlined">delete</span>
+                  Elimina
+                </button>
+              </div>
+            </article>
+          `
+        )
+        .join('')}
+    </div>
   `;
 }
 
-function renderTags(tags) {
-  const container = document.getElementById('lesson-tags');
-  if (!container) return;
-
-  if (!tags.length) {
-    container.innerHTML = '<span class="tag-item js">#nessun-tag</span>';
-    return;
-  }
-
-  container.innerHTML = tags
-    .map((tag, index) => {
-      const palette = ['react', 'backend', 'api', 'hooks', 'js'];
-      const cssClass = palette[index % palette.length];
-      return `<span class="tag-item ${cssClass}">#${escapeHtml(tag)}</span>`;
-    })
-    .join('');
-}
-
-function renderPairList(containerId, entries, emptyLabel, leftKey, rightKey) {
-  const container = document.getElementById(containerId);
+function renderQaList(entries) {
+  const container = document.getElementById('lesson-qa-list');
   if (!container) return;
 
   if (!entries.length) {
-    container.innerHTML = `<p>${emptyLabel}</p>`;
+    container.innerHTML = '<p>Nessuna domanda registrata. Usa il pannello a destra per aggiungerne una.</p>';
     return;
   }
 
   container.innerHTML = `
-    <ul class="prose-list">
+    <div class="qa-entry-list">
       ${entries
-        .map(item => `<li><strong>${escapeHtml(item[leftKey] || '-')}:</strong> ${escapeHtml(item[rightKey] || '-')}</li>`)
+        .map(item => {
+          const id = escapeHtml(item.id);
+          const question = escapeHtml(item.question || '-');
+          const answer = escapeHtml(item.answer || '');
+          const isComplete = computeQaStatus(item) === 'completo';
+
+          return `
+            <article class="qa-entry ${isComplete ? 'is-complete' : 'is-pending'}">
+              <div class="qa-entry-header">
+                <h4 class="qa-entry-question">${question}</h4>
+                <span class="qa-entry-status ${isComplete ? 'is-complete' : 'is-pending'}">${isComplete ? 'completato' : 'da ricercare'}</span>
+              </div>
+              <textarea class="panel-textarea qa-answer-input" data-qa-id="${id}" rows="3" placeholder="Scrivi qui la risposta quando la trovi...">${answer}</textarea>
+              <div class="qa-entry-actions">
+                <button class="btn-secondary qa-save-answer-btn" data-qa-id="${id}" type="button">
+                  <span class="material-symbols-outlined">save</span>
+                  Salva risposta
+                </button>
+                <button class="btn-danger qa-delete-btn" data-qa-id="${id}" type="button">
+                  <span class="material-symbols-outlined">delete</span>
+                  Elimina
+                </button>
+              </div>
+            </article>
+          `;
+        })
         .join('')}
-    </ul>
+    </div>
   `;
 }
 
-function renderExercises(exercises) {
-  const container = document.getElementById('lesson-exercises-list');
+function renderGlossaryList(entries) {
+  const container = document.getElementById('lesson-glossary-list');
   if (!container) return;
 
-  if (!exercises.length) {
-    container.innerHTML = '<p>Nessun esercizio inserito.</p>';
+  if (!entries.length) {
+    container.innerHTML = '<p>Nessun termine glossario inserito.</p>';
     return;
   }
 
   container.innerHTML = `
-    <ul class="prose-list">
-      ${exercises
-        .map(ex => {
-          const safeDelivery = escapeHtml(ex.delivery || '-');
-          const safeLink = escapeHtml(ex.githubLink || '');
-          const linkHtml = safeLink
-            ? `<a href="${safeLink}" target="_blank" rel="noreferrer noopener">Repo GitHub</a>`
-            : 'Nessun link';
-          return `<li><strong>Consegna:</strong> ${safeDelivery}<br/><strong>Soluzione:</strong> ${linkHtml}</li>`;
+    <div class="qa-entry-list">
+      ${entries
+        .map(item => {
+          const id = escapeHtml(item.id);
+          const term = escapeHtml(item.term || '-');
+          const definition = escapeHtml(item.definition || '');
+          const isComplete = computeGlossaryStatus(item) === 'completo';
+
+          return `
+            <article class="qa-entry ${isComplete ? 'is-complete' : 'is-pending'}">
+              <div class="qa-entry-header">
+                <h4 class="qa-entry-question">${term}</h4>
+                <span class="qa-entry-status ${isComplete ? 'is-complete' : 'is-pending'}">${isComplete ? 'completato' : 'da ricercare'}</span>
+              </div>
+              <textarea class="panel-textarea glossary-definition-input" data-glossary-id="${id}" rows="3" placeholder="Inserisci o aggiorna la definizione...">${definition}</textarea>
+              <div class="qa-entry-actions">
+                <button class="btn-secondary glossary-save-btn" data-glossary-id="${id}" type="button">
+                  <span class="material-symbols-outlined">save</span>
+                  Salva definizione
+                </button>
+                <button class="btn-danger glossary-delete-btn" data-glossary-id="${id}" type="button">
+                  <span class="material-symbols-outlined">delete</span>
+                  Elimina
+                </button>
+              </div>
+            </article>
+          `;
         })
         .join('')}
-    </ul>
+    </div>
   `;
 }
 
@@ -159,15 +352,106 @@ function renderDeepLinks(links) {
   }
 
   container.innerHTML = `
-    <ul class="prose-list">
+    <div class="qa-entry-list">
       ${links
-        .map(link => {
-          const safeLink = escapeHtml(link);
-          return `<li><a href="${safeLink}" target="_blank" rel="noreferrer noopener">${safeLink}</a></li>`;
+        .map(item => {
+          const id = escapeHtml(item.id);
+          const url = escapeHtml(item.url || '');
+          const description = escapeHtml(item.description || '');
+          const isComplete = computeDeepLinkStatus(item) === 'completo';
+
+          return `
+            <article class="qa-entry ${isComplete ? 'is-complete' : 'is-pending'}">
+              <div class="qa-entry-header">
+                <h4 class="qa-entry-question"><a href="${url}" target="_blank" rel="noreferrer noopener">${url}</a></h4>
+                <span class="qa-entry-status ${isComplete ? 'is-complete' : 'is-pending'}">${isComplete ? 'completato' : 'da ricercare'}</span>
+              </div>
+              <textarea class="panel-textarea link-description-input" data-link-id="${id}" rows="2" placeholder="Descrizione del link...">${description}</textarea>
+              <div class="qa-entry-actions">
+                <button class="btn-secondary link-save-btn" data-link-id="${id}" type="button">
+                  <span class="material-symbols-outlined">save</span>
+                  Salva descrizione
+                </button>
+                <button class="btn-danger link-delete-btn" data-link-id="${id}" type="button">
+                  <span class="material-symbols-outlined">delete</span>
+                  Elimina
+                </button>
+              </div>
+            </article>
+          `;
         })
         .join('')}
-    </ul>
+    </div>
   `;
+}
+
+function renderLessonMaterials() {
+  const container = document.getElementById('lesson-materials');
+  if (!container || !lesson) return;
+
+  const parts = [];
+
+  if (lesson.slideFileDataUrl && lesson.slideFileName) {
+    parts.push(`
+      <article class="detail-entry">
+        <p class="detail-entry-text"><strong>Slide caricate:</strong> ${escapeHtml(lesson.slideFileName)}</p>
+        <div class="detail-entry-actions">
+          <a class="btn-secondary btn-inline-action" href="${lesson.slideFileDataUrl}" download="${escapeHtml(lesson.slideFileName)}">
+            <span class="material-symbols-outlined">download</span>
+            Scarica file slide
+          </a>
+        </div>
+      </article>
+    `);
+  }
+
+  if (lesson.slideLink) {
+    const safeUrl = escapeHtml(lesson.slideLink);
+    parts.push(`
+      <article class="detail-entry">
+        <p class="detail-entry-text"><strong>Slide (link):</strong> <a href="${safeUrl}" target="_blank" rel="noreferrer noopener">${safeUrl}</a></p>
+      </article>
+    `);
+  }
+
+  const transcription = String(lesson.transcriptionText || '').trim();
+  if (transcription) {
+    parts.push(`
+      <article class="detail-entry">
+        <p class="detail-entry-text"><strong>Trascrizione caricata</strong></p>
+        <pre class="resource-meta" style="white-space: pre-wrap; margin: 8px 0 0;">${escapeHtml(transcription)}</pre>
+      </article>
+    `);
+  }
+
+  container.innerHTML = parts.length
+    ? `<div class="entry-stack">${parts.join('')}</div>`
+    : '<p>Nessun materiale caricato. Usa i campi nel pannello Inserimento Rapido.</p>';
+}
+
+function renderLesson(searchValue = '') {
+  if (!lesson) {
+    showNotFoundState();
+    return;
+  }
+
+  ensureLessonCollections();
+
+  const title = document.getElementById('lesson-title');
+  const breadcrumb = document.getElementById('breadcrumb-current');
+  const lessonDate = document.getElementById('lesson-date');
+  const notesCount = document.getElementById('lesson-notes-count');
+
+  if (title) title.textContent = lesson.lessonTitle;
+  if (breadcrumb) breadcrumb.textContent = lesson.lessonTitle;
+  if (lessonDate) lessonDate.textContent = 'Lezione del ' + formatLessonDate(lesson.lessonDate);
+  if (notesCount) notesCount.textContent = `${lesson.notes.length} note`;
+
+  renderNotes(lesson.notes || [], searchValue);
+  renderQaList(lesson.questionsAnswers || []);
+  renderGlossaryList(lesson.glossary || []);
+  renderDeepLinks(lesson.deepLinks || []);
+  renderLessonMaterials();
 }
 
 function showNotFoundState() {
@@ -176,106 +460,13 @@ function showNotFoundState() {
     card.style.display = 'none';
   });
 
-  const quickNoteCard = document.getElementById('save-quick-note-btn')?.closest('.card');
-  if (quickNoteCard) quickNoteCard.style.display = 'none';
+  const sideCards = document.querySelectorAll('.col-side .card, .col-side .side-card-primary');
+  sideCards.forEach(card => {
+    card.style.display = 'none';
+  });
 
   const empty = document.getElementById('detail-empty');
   if (empty) empty.style.display = 'block';
-}
-
-function renderLesson() {
-  if (!lesson) {
-    showNotFoundState();
-    return;
-  }
-
-  const title = document.getElementById('lesson-title');
-  const category = document.getElementById('lesson-category');
-  const breadcrumb = document.getElementById('breadcrumb-current');
-  const lessonDate = document.getElementById('lesson-date');
-  const notesCount = document.getElementById('lesson-notes-count');
-  const importance = document.getElementById('lesson-importance');
-  const slideLink = document.getElementById('lesson-slide-link');
-  const transcription = document.getElementById('lesson-transcription');
-
-  if (title) title.textContent = lesson.lessonTitle;
-  if (category) category.textContent = lesson.category;
-  if (breadcrumb) breadcrumb.textContent = lesson.lessonTitle;
-  if (lessonDate) lessonDate.textContent = 'Lezione del ' + formatLessonDate(lesson.lessonDate);
-  if (notesCount) notesCount.textContent = `${lesson.notes.length} note`;
-  if (slideLink) {
-    if (lesson.slideLink) {
-      slideLink.href = lesson.slideLink;
-      slideLink.textContent = lesson.slideLink;
-    } else {
-      slideLink.removeAttribute('href');
-      slideLink.textContent = 'Nessun link slide';
-    }
-  }
-  if (transcription) {
-    transcription.textContent = lesson.transcriptionText || 'Nessuna trascrizione caricata.';
-  }
-
-  renderImportance(importance, lesson.importance || 3);
-  renderNotes(lesson.notes || [], '');
-  renderTags(lesson.tags || []);
-  renderPairList(
-    'lesson-qa-list',
-    lesson.questionsAnswers || [],
-    'Nessuna domanda/risposta registrata.',
-    'question',
-    'answer'
-  );
-  renderPairList(
-    'lesson-glossary-list',
-    lesson.glossary || [],
-    'Nessun termine glossario inserito.',
-    'term',
-    'definition'
-  );
-  renderExercises(lesson.exercises || []);
-  renderDeepLinks(lesson.deepLinks || []);
-}
-
-function persistCurrentLesson() {
-  const lessons = loadLessons();
-  const next = lessons.map(item => (item.lessonId === lesson.lessonId ? lesson : item));
-  saveLessons(next);
-}
-
-function syncSharedFromLesson(type, payload) {
-  const shared = loadSharedKnowledge();
-  if (type === 'glossary') {
-    shared.glossary.unshift({
-      id: payload.id || crypto.randomUUID(),
-      ...payload,
-      source: lesson.lessonTitle || 'Lezione',
-      sourceLessonId: lesson.lessonId,
-      sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: payload.status || (payload.term && payload.definition ? 'completo' : 'da-completare')
-    });
-  }
-  if (type === 'qa') {
-    shared.qa.unshift({
-      id: payload.id || crypto.randomUUID(),
-      ...payload,
-      source: lesson.lessonTitle || 'Lezione',
-      sourceLessonId: lesson.lessonId,
-      sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: payload.status || (payload.question && payload.answer ? 'completo' : 'da-completare')
-    });
-  }
-  if (type === 'exercises') {
-    shared.exercises.unshift({
-      id: payload.id || crypto.randomUUID(),
-      ...payload,
-      source: lesson.lessonTitle || 'Lezione',
-      sourceLessonId: lesson.lessonId,
-      sourceLessonTitle: lesson.lessonTitle || 'Lezione',
-      status: payload.status || (payload.delivery && payload.githubLink ? 'completo' : 'da-completare')
-    });
-  }
-  saveSharedKnowledge(shared);
 }
 
 function addQuickNote() {
@@ -289,79 +480,265 @@ function addQuickNote() {
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
   textarea.value = '';
-  renderLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function addQuickLink() {
+  if (!lesson) return;
+
+  const urlInput = document.getElementById('quick-deep-link');
+  const descriptionInput = document.getElementById('quick-deep-link-description');
+  const url = urlInput?.value.trim() || '';
+  const description = descriptionInput?.value.trim() || '';
+  if (!url) return;
+
+  lesson.deepLinks = Array.isArray(lesson.deepLinks) ? lesson.deepLinks : [];
+  lesson.deepLinks.unshift({
+    id: crypto.randomUUID(),
+    url,
+    description,
+    status: computeDeepLinkStatus({ description }),
+    updatedAt: new Date().toISOString()
+  });
+
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  if (urlInput) urlInput.value = '';
+  if (descriptionInput) descriptionInput.value = '';
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
 }
 
 function addQuickQa() {
   if (!lesson) return;
+
   const questionInput = document.getElementById('quick-qa-question');
-  const answerInput = document.getElementById('quick-qa-answer');
   const question = questionInput?.value.trim() || '';
-  const answer = answerInput?.value.trim() || '';
   if (!question) return;
 
   lesson.questionsAnswers = Array.isArray(lesson.questionsAnswers) ? lesson.questionsAnswers : [];
-  lesson.questionsAnswers.unshift({ id: crypto.randomUUID(), question, answer, status: question && answer ? 'completo' : 'da-completare' });
+  const qaEntry = {
+    id: crypto.randomUUID(),
+    question,
+    answer: '',
+    status: 'da-ricercare',
+    updatedAt: new Date().toISOString()
+  };
+
+  lesson.questionsAnswers.unshift(qaEntry);
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
-  syncSharedFromLesson('qa', {
-    id: lesson.questionsAnswers[0].id,
-    question,
-    answer,
-    status: question && answer ? 'completo' : 'da-completare'
-  });
+  syncSharedFromLesson('qa', qaEntry);
 
   if (questionInput) questionInput.value = '';
-  if (answerInput) answerInput.value = '';
-  renderLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
 }
 
 function addQuickGlossary() {
   if (!lesson) return;
+
   const termInput = document.getElementById('quick-glossary-term');
-  const definitionInput = document.getElementById('quick-glossary-definition');
   const term = termInput?.value.trim() || '';
-  const definition = definitionInput?.value.trim() || '';
   if (!term) return;
 
   lesson.glossary = Array.isArray(lesson.glossary) ? lesson.glossary : [];
-  lesson.glossary.unshift({ id: crypto.randomUUID(), term, definition, status: term && definition ? 'completo' : 'da-completare' });
+  const glossaryEntry = {
+    id: crypto.randomUUID(),
+    term,
+    definition: '',
+    status: 'da-ricercare',
+    updatedAt: new Date().toISOString()
+  };
+
+  lesson.glossary.unshift(glossaryEntry);
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
-  syncSharedFromLesson('glossary', {
-    id: lesson.glossary[0].id,
-    term,
-    definition,
-    status: term && definition ? 'completo' : 'da-completare'
-  });
+  syncSharedFromLesson('glossary', glossaryEntry);
 
   if (termInput) termInput.value = '';
-  if (definitionInput) definitionInput.value = '';
-  renderLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
 }
 
-function addQuickExercise() {
+async function saveLessonSlide() {
   if (!lesson) return;
-  const deliveryInput = document.getElementById('quick-exercise-delivery');
-  const linkInput = document.getElementById('quick-exercise-link');
-  const delivery = deliveryInput?.value.trim() || '';
-  const githubLink = linkInput?.value.trim() || '';
-  if (!delivery && !githubLink) return;
 
-  lesson.exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
-  lesson.exercises.unshift({ id: crypto.randomUUID(), delivery, githubLink, status: delivery && githubLink ? 'completo' : 'da-completare' });
+  const linkInput = document.getElementById('quick-slide-link');
+  const fileInput = document.getElementById('quick-slide-file');
+  const slideLink = linkInput?.value.trim() || '';
+  const file = fileInput?.files?.[0];
+
+  if (!slideLink && !file) {
+    alert('Inserisci un link slide o seleziona un file da caricare.');
+    return;
+  }
+
+  if (slideLink) {
+    lesson.slideLink = slideLink;
+  }
+
+  if (file) {
+    try {
+      lesson.slideFileDataUrl = await readFileAsDataUrl(file);
+      lesson.slideFileName = file.name;
+    } catch (error) {
+      alert('Errore nel caricamento file slide.');
+      return;
+    }
+  }
+
   lesson.updatedAt = new Date().toISOString();
   persistCurrentLesson();
-  syncSharedFromLesson('exercises', {
-    id: lesson.exercises[0].id,
-    delivery,
-    githubLink,
-    status: delivery && githubLink ? 'completo' : 'da-completare'
-  });
 
-  if (deliveryInput) deliveryInput.value = '';
-  if (linkInput) linkInput.value = '';
-  renderLesson();
+  if (fileInput) fileInput.value = '';
+  if (linkInput) linkInput.value = lesson.slideLink || '';
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+async function saveTranscriptionFromFile() {
+  if (!lesson) return;
+
+  const fileInput = document.getElementById('quick-transcription-file');
+  const file = fileInput?.files?.[0];
+  if (!file) {
+    alert('Seleziona prima un file .txt di trascrizione.');
+    return;
+  }
+
+  try {
+    lesson.transcriptionText = await readFileAsText(file);
+  } catch (error) {
+    alert('Errore nel caricamento della trascrizione.');
+    return;
+  }
+
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  if (fileInput) fileInput.value = '';
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function saveQaAnswer(qaId) {
+  if (!lesson || !qaId) return;
+
+  const answerInput = document.querySelector(`.qa-answer-input[data-qa-id="${qaId}"]`);
+  if (!answerInput) return;
+
+  const nextAnswer = answerInput.value.trim();
+  const target = (lesson.questionsAnswers || []).find(item => item?.id === qaId);
+  if (!target) return;
+
+  target.answer = nextAnswer;
+  target.status = computeQaStatus(target);
+  target.updatedAt = new Date().toISOString();
+
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+  syncSharedFromLesson('qa', target);
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function saveGlossaryDefinition(glossaryId) {
+  if (!lesson || !glossaryId) return;
+
+  const definitionInput = document.querySelector(`.glossary-definition-input[data-glossary-id="${glossaryId}"]`);
+  if (!definitionInput) return;
+
+  const nextDefinition = definitionInput.value.trim();
+  const target = (lesson.glossary || []).find(item => item?.id === glossaryId);
+  if (!target) return;
+
+  target.definition = nextDefinition;
+  target.status = computeGlossaryStatus(target);
+  target.updatedAt = new Date().toISOString();
+
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+  syncSharedFromLesson('glossary', target);
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function saveLinkDescription(linkId) {
+  if (!lesson || !linkId) return;
+
+  const descriptionInput = document.querySelector(`.link-description-input[data-link-id="${linkId}"]`);
+  if (!descriptionInput) return;
+
+  const nextDescription = descriptionInput.value.trim();
+  const target = (lesson.deepLinks || []).find(item => item?.id === linkId);
+  if (!target) return;
+
+  target.description = nextDescription;
+  target.status = computeDeepLinkStatus(target);
+  target.updatedAt = new Date().toISOString();
+
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function deleteNote(noteIndex) {
+  if (!lesson || Number.isNaN(noteIndex)) return;
+
+  lesson.notes = (lesson.notes || []).filter((_, index) => index !== noteIndex);
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function deleteQa(qaId) {
+  if (!lesson || !qaId) return;
+
+  lesson.questionsAnswers = (lesson.questionsAnswers || []).filter(item => item?.id !== qaId);
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+  removeSharedEntry('qa', qaId);
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function deleteGlossary(glossaryId) {
+  if (!lesson || !glossaryId) return;
+
+  lesson.glossary = (lesson.glossary || []).filter(item => item?.id !== glossaryId);
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+  removeSharedEntry('glossary', glossaryId);
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
+}
+
+function deleteLink(linkId) {
+  if (!lesson || !linkId) return;
+
+  lesson.deepLinks = (lesson.deepLinks || []).filter(item => item?.id !== linkId);
+  lesson.updatedAt = new Date().toISOString();
+  persistCurrentLesson();
+
+  const searchValue = document.getElementById('detail-search')?.value || '';
+  renderLesson(searchValue);
 }
 
 function copySummary() {
@@ -370,18 +747,12 @@ function copySummary() {
   const payload = [
     `Data Lezione: ${formatLessonDate(lesson.lessonDate)}`,
     `Lezione: ${lesson.lessonTitle}`,
-    `Categoria: ${lesson.category}`,
-    `Slide: ${lesson.slideLink || '-'}`,
-    `Trascrizione: ${(lesson.transcriptionText || '').slice(0, 500) || '-'}`,
-    `Tag: ${(lesson.tags || []).join(', ') || '-'}`,
     'Domande/Risposte:',
     ...((lesson.questionsAnswers || []).map(item => `- ${item.question || '-'} => ${item.answer || '-'}`) || ['-']),
     'Glossario:',
     ...((lesson.glossary || []).map(item => `- ${item.term || '-'}: ${item.definition || '-'}`) || ['-']),
-    'Esercizi:',
-    ...((lesson.exercises || []).map(item => `- ${item.delivery || '-'} | ${item.githubLink || '-'}`) || ['-']),
     'Link approfondimenti:',
-    ...((lesson.deepLinks || []).map(item => `- ${item}`) || ['-']),
+    ...((lesson.deepLinks || []).map(item => `- ${item.url || '-'} | ${item.description || '-'}`) || ['-']),
     '---',
     ...(lesson.notes || [])
   ].join('\n');
@@ -409,7 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (searchInput) {
     searchInput.addEventListener('input', () => {
       if (!lesson) return;
-      renderNotes(lesson.notes || [], searchInput.value || '');
+      renderLesson(searchInput.value || '');
     });
     searchInput.addEventListener('focus', () => {
       searchInput.parentElement?.classList.add('active');
@@ -419,9 +790,62 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  document.getElementById('lesson-notes-list')?.addEventListener('click', event => {
+    const button = event.target.closest('.delete-note-btn');
+    if (!button) return;
+    const index = Number(button.getAttribute('data-note-index'));
+    deleteNote(index);
+  });
+
+  document.getElementById('lesson-qa-list')?.addEventListener('click', event => {
+    const saveBtn = event.target.closest('.qa-save-answer-btn');
+    if (saveBtn) {
+      saveQaAnswer(saveBtn.getAttribute('data-qa-id') || '');
+      return;
+    }
+
+    const deleteBtn = event.target.closest('.qa-delete-btn');
+    if (deleteBtn) {
+      deleteQa(deleteBtn.getAttribute('data-qa-id') || '');
+    }
+  });
+
+  document.getElementById('lesson-glossary-list')?.addEventListener('click', event => {
+    const saveBtn = event.target.closest('.glossary-save-btn');
+    if (saveBtn) {
+      saveGlossaryDefinition(saveBtn.getAttribute('data-glossary-id') || '');
+      return;
+    }
+
+    const deleteBtn = event.target.closest('.glossary-delete-btn');
+    if (deleteBtn) {
+      deleteGlossary(deleteBtn.getAttribute('data-glossary-id') || '');
+    }
+  });
+
+  document.getElementById('lesson-deep-links-list')?.addEventListener('click', event => {
+    const saveBtn = event.target.closest('.link-save-btn');
+    if (saveBtn) {
+      saveLinkDescription(saveBtn.getAttribute('data-link-id') || '');
+      return;
+    }
+
+    const deleteBtn = event.target.closest('.link-delete-btn');
+    if (deleteBtn) {
+      deleteLink(deleteBtn.getAttribute('data-link-id') || '');
+    }
+  });
+
   document.getElementById('save-quick-note-btn')?.addEventListener('click', addQuickNote);
+  document.getElementById('save-quick-link-btn')?.addEventListener('click', addQuickLink);
   document.getElementById('save-quick-qa-btn')?.addEventListener('click', addQuickQa);
   document.getElementById('save-quick-glossary-btn')?.addEventListener('click', addQuickGlossary);
-  document.getElementById('save-quick-exercise-btn')?.addEventListener('click', addQuickExercise);
+  document.getElementById('save-lesson-slide-btn')?.addEventListener('click', saveLessonSlide);
+  document.getElementById('save-transcription-btn')?.addEventListener('click', saveTranscriptionFromFile);
   document.getElementById('copy-summary-btn')?.addEventListener('click', copySummary);
+
+  const slideLinkInput = document.getElementById('quick-slide-link');
+  if (slideLinkInput && lesson?.slideLink) {
+    slideLinkInput.value = lesson.slideLink;
+  }
 });

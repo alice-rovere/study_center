@@ -56,6 +56,10 @@
           <span class="material-symbols-outlined">add</span>
           Aggiungi Lezione
         </button>
+        <button class="sidebar-reset-btn" id="reset-data-btn" type="button">
+          <span class="material-symbols-outlined">delete_sweep</span>
+          Reset dati locali
+        </button>
       </div>
     </aside>
 
@@ -231,7 +235,7 @@
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Aggiungi Lezione</h2>
-          <p class="panel-subtitle">Crea una lezione separata e aggiungi gli appunti in seguito se vuoi</p>
+          <p class="panel-subtitle">Inserisci data e titolo, poi completi tutto nella pagina dettaglio.</p>
         </div>
         <button class="panel-close-btn" onclick="togglePanel(false)">
           <span class="material-symbols-outlined">close</span>
@@ -247,64 +251,6 @@
         <div class="panel-form-group">
           <label class="panel-form-label" for="lesson-title">Titolo Lezione</label>
           <input class="panel-input" id="lesson-title" placeholder="es. React - useEffect e fetch" type="text" />
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-slide-link">Slide (link)</label>
-          <input class="panel-input" id="lesson-slide-link" placeholder="https://..." type="url" />
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-transcription-file">Trascrizione (file txt)</label>
-          <input class="panel-input" id="lesson-transcription-file" accept=".txt,text/plain" type="file" />
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-category">Categoria</label>
-          <div class="panel-select-wrapper">
-            <select class="panel-select" id="lesson-category">
-              <option>Sviluppo Frontend</option>
-              <option>Backend e API</option>
-              <option>UI/UX</option>
-              <option>Tooling</option>
-            </select>
-            <span class="material-symbols-outlined panel-select-arrow">expand_more</span>
-          </div>
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-tags">Tag</label>
-          <input class="panel-input" id="lesson-tags" placeholder="es. react, hooks, api" type="text" />
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-notes">Appunti della lezione</label>
-          <textarea class="panel-textarea" id="lesson-notes"
-            placeholder="Facoltativo: lascia vuoto e inserisci gli appunti dal dettaglio in un secondo momento" rows="6"></textarea>
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-qa">Domande emerse / Risposte</label>
-          <textarea class="panel-textarea" id="lesson-qa"
-            placeholder="Una riga per voce: Domanda | Risposta" rows="4"></textarea>
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-glossary">Glossario</label>
-          <textarea class="panel-textarea" id="lesson-glossary"
-            placeholder="Una riga per voce: Termine | Definizione" rows="4"></textarea>
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-exercises">Esercizi</label>
-          <textarea class="panel-textarea" id="lesson-exercises"
-            placeholder="Una riga per voce: Consegna esercizio | https://github.com/..." rows="4"></textarea>
-        </div>
-
-        <div class="panel-form-group">
-          <label class="panel-form-label" for="lesson-deep-links">Link approfondimenti</label>
-          <textarea class="panel-textarea" id="lesson-deep-links"
-            placeholder="Un link per riga" rows="4"></textarea>
         </div>
 
       </div>

@@ -7,7 +7,6 @@ const { STORAGE_KEY, SHARED_KEY, createId, formatLessonDate, escapeHtml } = wind
 let lessons = [];
 let sharedKnowledge = { glossary: [], qa: [], exercises: [] };
 let currentSort = 'recent';
-let currentRating = 3;
 let currentCategory = 'all';
 const SCHEDULE_START = new Date(2026, 5, 30);
 const SCHEDULE_END = new Date(2026, 11, 31);
@@ -137,72 +136,10 @@ function getMonthlySchedule(lessonData) {
   return monthBuckets;
 }
 
-function seedLessons() {
-  return [
-    {
-      lessonId: crypto.randomUUID(),
-      lessonDate: '2026-07-01',
-      lessonTitle: 'HTML Semantico e Accessibilita',
-      category: 'Sviluppo Frontend',
-      slideLink: 'https://developer.mozilla.org/',
-      transcriptionText: 'Introduzione alla semantica HTML e alle pratiche di accessibilita base.',
-      questionsAnswers: [
-        { question: 'Perche usare elementi semantici?', answer: 'Aiutano SEO, accessibilita e manutenzione.' }
-      ],
-      glossary: [{ term: 'Landmark', definition: 'Sezione semantica della pagina utile ai lettori di schermo.' }],
-      exercises: [
-        {
-          delivery: 'Refactor di una pagina non semantica in HTML5 semantico',
-          githubLink: 'https://github.com/example/html-semantico'
-        }
-      ],
-      deepLinks: ['https://www.w3.org/WAI/standards-guidelines/wcag/'],
-      tags: ['html', 'a11y', 'semantic'],
-      importance: 4,
-      notes: [
-        'Usare landmark semantici: header, main, nav, footer.',
-        'Associare sempre label agli input form.',
-        'Controllare il contrasto colore con strumenti dedicati.'
-      ],
-      createdAt: new Date('2026-07-01T09:10:00').toISOString(),
-      updatedAt: new Date('2026-07-01T11:40:00').toISOString()
-    },
-    {
-      lessonId: crypto.randomUUID(),
-      lessonDate: '2026-07-05',
-      lessonTitle: 'React useEffect con chiamate API',
-      category: 'Sviluppo Frontend',
-      slideLink: 'https://react.dev/reference/react/useEffect',
-      transcriptionText: 'Sessione su fetch asincrone in React con useEffect, dipendenze e cleanup.',
-      questionsAnswers: [
-        { question: 'Quando serve il cleanup?', answer: 'Quando ci sono subscription, timer o fetch da annullare.' }
-      ],
-      glossary: [{ term: 'Cleanup', definition: 'Funzione di pulizia eseguita prima del re-render o unmount.' }],
-      exercises: [
-        {
-          delivery: 'Implementa una lista utenti con gestione loading/error',
-          githubLink: 'https://github.com/example/react-useeffect-fetch'
-        }
-      ],
-      deepLinks: ['https://developer.mozilla.org/en-US/docs/Web/API/AbortController'],
-      tags: ['react', 'hooks', 'api'],
-      importance: 5,
-      notes: [
-        'Gestire loading, error e data con tre state separati.',
-        'Pulire effect con AbortController nelle fetch lunghe.',
-        'Evitare dipendenze mancanti che causano stale closures.'
-      ],
-      createdAt: new Date('2026-07-05T10:00:00').toISOString(),
-      updatedAt: new Date('2026-07-05T10:45:00').toISOString()
-    }
-  ];
-}
-
 function loadLessons() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
-    lessons = seedLessons();
-    saveLessons();
+    lessons = [];
     return;
   }
 
@@ -210,8 +147,7 @@ function loadLessons() {
     const parsed = JSON.parse(raw);
     lessons = Array.isArray(parsed) ? parsed.map(normalizeLesson) : [];
   } catch (error) {
-    lessons = seedLessons();
-    saveLessons();
+    lessons = [];
   }
 }
 
@@ -867,6 +803,28 @@ function deleteLesson(lessonId) {
   renderLessons();
 }
 
+function resetLocalData() {
+  const confirmed = confirm('Vuoi eliminare tutte le lezioni e i dati condivisi salvati in locale?');
+  if (!confirmed) return;
+
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(SHARED_KEY);
+  localStorage.removeItem(UI_PREFS_KEY);
+  sessionStorage.removeItem('study_active_tab');
+
+  lessons = [];
+  sharedKnowledge = { glossary: [], qa: [], exercises: [] };
+  currentSort = 'recent';
+  currentCategory = 'all';
+
+  renderCategoryFilters();
+  renderCategoriesSection();
+  renderSharedSections();
+  renderLessons();
+  syncSortUi();
+  togglePanel(false);
+}
+
 function filterByCategory(category) {
   currentCategory = category;
   saveUiPrefs();
@@ -878,64 +836,19 @@ function filterByCategory(category) {
 function getFormValues() {
   const lessonDate = document.getElementById('lesson-date')?.value || '';
   const title = document.getElementById('lesson-title')?.value.trim() || '';
-  const category = document.getElementById('lesson-category')?.value || 'Sviluppo Frontend';
-  const slideLink = document.getElementById('lesson-slide-link')?.value.trim() || '';
-  const qaText = document.getElementById('lesson-qa')?.value || '';
-  const glossaryText = document.getElementById('lesson-glossary')?.value || '';
-  const exercisesText = document.getElementById('lesson-exercises')?.value || '';
-  const deepLinksText = document.getElementById('lesson-deep-links')?.value || '';
-  const rawTags = document.getElementById('lesson-tags')?.value || '';
-  const notesText = document.getElementById('lesson-notes')?.value.trim() || '';
 
   return {
     lessonDate,
-    title,
-    category,
-    slideLink,
-    questionsAnswers: parsePairs(qaText).map(item => ({
-      question: item.left,
-      answer: item.right
-    })),
-    glossary: parsePairs(glossaryText).map(item => ({
-      term: item.left,
-      definition: item.right
-    })),
-    exercises: parsePairs(exercisesText).map(item => ({
-      delivery: item.left,
-      githubLink: item.right
-    })),
-    deepLinks: parseLines(deepLinksText),
-    tags: rawTags
-      .split(',')
-      .map(tag => tag.trim().toLowerCase())
-      .filter(Boolean),
-    notesText
+    title
   };
 }
 
 function clearForm() {
-  const ids = [
-    'lesson-date',
-    'lesson-title',
-    'lesson-slide-link',
-    'lesson-qa',
-    'lesson-glossary',
-    'lesson-exercises',
-    'lesson-deep-links',
-    'lesson-tags',
-    'lesson-notes'
-  ];
+  const ids = ['lesson-date', 'lesson-title'];
   ids.forEach(id => {
     const input = document.getElementById(id);
     if (input) input.value = '';
   });
-  const transcriptionInput = document.getElementById('lesson-transcription-file');
-  if (transcriptionInput) transcriptionInput.value = '';
-
-  const category = document.getElementById('lesson-category');
-  if (category) category.selectedIndex = 0;
-
-  setRating(3);
 }
 
 async function addLesson() {
@@ -945,43 +858,21 @@ async function addLesson() {
     return;
   }
 
-  const transcriptionText = await readTextFile(document.getElementById('lesson-transcription-file'));
-
   const now = new Date().toISOString();
   const lesson = {
     lessonId: crypto.randomUUID(),
     lessonDate: values.lessonDate,
     lessonTitle: values.title,
-    category: values.category,
-    slideLink: values.slideLink,
-    transcriptionText,
-    questionsAnswers: values.questionsAnswers.map(item => ({
-      id: createId(),
-      question: item.question,
-      answer: item.answer,
-      status: entryStatus(!isEmptyValue(item.question))
-    })),
-    glossary: values.glossary.map(item => ({
-      id: createId(),
-      term: item.term,
-      definition: item.definition,
-      status: entryStatus(!isEmptyValue(item.term))
-    })),
-    exercises: values.exercises.map(item => ({
-      id: createId(),
-      delivery: item.delivery,
-      githubLink: item.githubLink,
-      status: entryStatus(!isEmptyValue(item.delivery) || !isEmptyValue(item.githubLink))
-    })),
-    deepLinks: values.deepLinks,
-    tags: values.tags,
-    importance: currentRating,
-    notes: values.notesText
-      ? values.notesText
-          .split('\n')
-          .map(line => line.trim())
-          .filter(Boolean)
-      : [],
+    category: '',
+    slideLink: '',
+    transcriptionText: '',
+    questionsAnswers: [],
+    glossary: [],
+    exercises: [],
+    deepLinks: [],
+    tags: [],
+    importance: 3,
+    notes: [],
     createdAt: now,
     updatedAt: now
   };
@@ -994,34 +885,8 @@ async function addLesson() {
   renderLessons();
   clearForm();
   togglePanel(false);
-}
 
-function setRating(value) {
-  currentRating = value;
-  const stars = document.querySelectorAll('#importance-rating .star');
-  stars.forEach(star => {
-    const starIndex = Number(star.getAttribute('data-index'));
-    if (starIndex <= value) {
-      star.classList.add('active');
-      star.style.fontVariationSettings = "'FILL' 1";
-    } else {
-      star.classList.remove('active');
-      star.style.fontVariationSettings = "'FILL' 0";
-    }
-  });
-
-  const text = document.getElementById('rating-text');
-  if (text) text.textContent = `${value}/5 Importanza`;
-}
-
-function setupRating() {
-  const stars = document.querySelectorAll('#importance-rating .star');
-  stars.forEach(star => {
-    star.addEventListener('click', () => {
-      const index = Number(star.getAttribute('data-index'));
-      setRating(index);
-    });
-  });
+  window.location.href = `dettaglio.html?lessonId=${encodeURIComponent(lesson.lessonId)}`;
 }
 
 function setupSortButtons() {
@@ -1048,12 +913,12 @@ function syncSortUi() {
 window.editLesson = editLesson;
 window.deleteLesson = deleteLesson;
 window.filterByCategory = filterByCategory;
+window.resetLocalData = resetLocalData;
 
 document.addEventListener('DOMContentLoaded', () => {
   loadLessons();
   loadSharedKnowledge();
   loadUiPrefs();
-  setupRating();
   setupSortButtons();
   setupSharedForms();
 
@@ -1061,10 +926,13 @@ document.addEventListener('DOMContentLoaded', () => {
     addLesson();
   });
 
+  document.getElementById('reset-data-btn')?.addEventListener('click', () => {
+    resetLocalData();
+  });
+
   const activeTab = sessionStorage.getItem('study_active_tab') || 'Notes';
   switchTab(activeTab);
   sessionStorage.removeItem('study_active_tab');
-  setRating(3);
 
   syncSortUi();
   renderCategoryFilters();
