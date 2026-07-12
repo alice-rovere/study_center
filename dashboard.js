@@ -9,6 +9,24 @@ let sharedKnowledge = { glossary: [], qa: [], exercises: [] };
 let currentSort = 'recent';
 let currentRating = 3;
 let currentCategory = 'all';
+const SCHEDULE_START = new Date(2026, 5, 30);
+const SCHEDULE_END = new Date(2026, 11, 31);
+const LESSON_WEEK_DAYS = new Set([2, 4, 6]);
+const IT_WEEKDAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Gio', 'Ven', 'Sab', 'Dom'];
+const IT_MONTHS = [
+  'Gennaio',
+  'Febbraio',
+  'Marzo',
+  'Aprile',
+  'Maggio',
+  'Giugno',
+  'Luglio',
+  'Agosto',
+  'Settembre',
+  'Ottobre',
+  'Novembre',
+  'Dicembre'
+];
 
 function togglePanel(open) {
   const panel = document.getElementById('add-lesson-panel');
@@ -44,7 +62,79 @@ function switchTab(tabName) {
   if (activeNav) activeNav.classList.add('active');
 
   const canvas = document.getElementById('content-canvas');
-  if (canvas) canvas.scrollTop = 0;
+  if (canvas) {
+    canvas.scrollTop = 0;
+    canvas.classList.toggle('no-page-scroll', tabName === 'Notes');
+  }
+}
+
+function toIsoDateLocal(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function createMonthBuckets() {
+  const buckets = [];
+  for (let month = 5; month <= 11; month += 1) {
+    buckets.push({
+      key: `2026-${String(month + 1).padStart(2, '0')}`,
+      title: IT_MONTHS[month],
+      entries: [],
+      lessonCount: 0
+    });
+  }
+  return buckets;
+}
+
+function getMonthlySchedule(lessonData) {
+  const lessonByDate = lessonData.reduce((acc, lesson) => {
+    const key = lesson.lessonDate;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(lesson);
+    return acc;
+  }, {});
+
+  const monthBuckets = createMonthBuckets();
+  const monthByKey = monthBuckets.reduce((acc, bucket) => {
+    acc[bucket.key] = bucket;
+    return acc;
+  }, {});
+
+  const current = new Date(SCHEDULE_START.getFullYear(), SCHEDULE_START.getMonth(), SCHEDULE_START.getDate());
+
+  while (current <= SCHEDULE_END) {
+    if (LESSON_WEEK_DAYS.has(current.getDay())) {
+      const isoDate = toIsoDateLocal(current);
+      const monthKey = isoDate.slice(0, 7);
+      const monthBucket = monthByKey[monthKey];
+
+      if (monthBucket) {
+        const weekday = IT_WEEKDAYS_SHORT[current.getDay()];
+        const day = String(current.getDate()).padStart(2, '0');
+        const realLessons = lessonByDate[isoDate] || [];
+
+        if (realLessons.length > 0) {
+          realLessons.forEach(lesson => {
+            monthBucket.entries.push({
+              isoDate,
+              dateLabel: `${weekday} ${day}`,
+              title: lesson.lessonTitle,
+              category: lesson.category,
+              lessonId: lesson.lessonId,
+              planned: false
+            });
+            monthBucket.lessonCount += 1;
+          });
+        }
+      }
+    }
+
+    current.setDate(current.getDate() + 1);
+  }
+
+  return monthBuckets;
 }
 
 function seedLessons() {
@@ -326,50 +416,57 @@ function renderLessons() {
   const emptyState = document.getElementById('lessons-empty-state');
   if (!list || !emptyState) return;
 
-  const data = getFilteredLessons();
-
-  if (data.length === 0) {
-    list.innerHTML = '';
-    emptyState.style.display = 'block';
-    return;
-  }
+  const filteredLessons = getFilteredLessons();
+  const months = getMonthlySchedule(filteredLessons);
 
   emptyState.style.display = 'none';
 
-  list.innerHTML = data
+  list.innerHTML = months
     .map(
-      lesson => `
-      <article class="card resource-card" data-lesson-id="${lesson.lessonId}">
-        <div class="resource-header">
-          <div class="resource-icon-container notes">
-            <span class="material-symbols-outlined">menu_book</span>
-          </div>
-          <span class="resource-category-tag">${escapeHtml(lesson.category)}</span>
+      month => `
+      <article class="card month-card" data-month="${month.key}">
+        <div class="month-card-header">
+          <h3 class="month-title">${escapeHtml(month.title)}</h3>
+          <span class="month-counter">${month.lessonCount} lezioni inserite</span>
         </div>
-        <h3 class="resource-title">${escapeHtml(lesson.lessonTitle)}</h3>
-        <p class="resource-meta">Data lezione ${formatLessonDate(lesson.lessonDate)} • Aggiornata il ${formatDate(
-          lesson.updatedAt
-        )}</p>
-        <p class="link-description">${escapeHtml(lesson.notes[0] || 'Nessuna nota disponibile')}</p>
-        <div class="tags-container" style="margin-bottom: 20px;">
-          ${lesson.tags
-            .slice(0, 4)
-            .map(tag => `<span class="tag-item js">#${escapeHtml(tag)}</span>`)
+        <ul class="month-lesson-list">
+          ${month.entries.length === 0
+            ? '<li class="month-lesson-item"><div class="month-lesson-main"><div class="month-lesson-copy"><p class="month-lesson-title">Nessuna lezione salvata</p></div></div></li>'
+            : month.entries
+            .map(entry => {
+              const actionHtml = entry.lessonId
+                ? `
+                  <div class="month-lesson-inline-actions" aria-label="Azioni lezione">
+                    <a class="month-icon-action" href="dettaglio.html?lessonId=${encodeURIComponent(entry.lessonId)}" title="Apri lezione" aria-label="Apri lezione">
+                      <span class="material-symbols-outlined">open_in_new</span>
+                    </a>
+                    <button class="month-icon-action" type="button" onclick="editLesson('${entry.lessonId}')" title="Modifica lezione" aria-label="Modifica lezione">
+                      <span class="material-symbols-outlined">edit</span>
+                    </button>
+                    <button class="month-icon-action danger" type="button" onclick="deleteLesson('${entry.lessonId}')" title="Elimina lezione" aria-label="Elimina lezione">
+                      <span class="material-symbols-outlined">delete</span>
+                    </button>
+                  </div>
+                `
+                : '';
+
+              return `
+                <li class="month-lesson-item ${entry.planned ? 'planned' : 'saved'}">
+                  <div class="month-lesson-main">
+                    <span class="month-lesson-date">${escapeHtml(entry.dateLabel)}</span>
+                    <div class="month-lesson-copy">
+                      <div class="month-lesson-head">
+                        <p class="month-lesson-title">${escapeHtml(entry.title)}</p>
+                        ${actionHtml}
+                      </div>
+                      <p class="month-lesson-meta">${escapeHtml(entry.category)}</p>
+                    </div>
+                  </div>
+                </li>
+              `;
+            })
             .join('')}
-        </div>
-        <div class="resource-actions">
-          <a class="btn-secondary" href="dettaglio.html?lessonId=${encodeURIComponent(lesson.lessonId)}" style="text-decoration:none;">Apri</a>
-          <button class="btn-primary" type="button" onclick="editLesson('${lesson.lessonId}')">
-            <span class="material-symbols-outlined">edit</span>
-            Modifica
-          </button>
-        </div>
-        <div class="resource-actions" style="margin-top: 12px;">
-          <button class="btn-danger" type="button" onclick="deleteLesson('${lesson.lessonId}')">
-            <span class="material-symbols-outlined">delete</span>
-            Elimina
-          </button>
-        </div>
+        </ul>
       </article>
     `
     )
