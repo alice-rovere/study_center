@@ -2,9 +2,8 @@
  * StudyNotes Dashboard Operations
  */
 
-const STORAGE_KEY = 'study_lessons_v1';
 const UI_PREFS_KEY = 'study_ui_prefs_v1';
-const SHARED_KEY = 'study_shared_knowledge_v1';
+const { STORAGE_KEY, SHARED_KEY, createId, formatLessonDate, escapeHtml } = window.StudyCommon;
 let lessons = [];
 let sharedKnowledge = { glossary: [], qa: [], exercises: [] };
 let currentSort = 'recent';
@@ -192,18 +191,6 @@ function formatDate(dateIso) {
   });
 }
 
-function formatLessonDate(dateIso) {
-  if (!dateIso) return 'Data non impostata';
-  const date = new Date(dateIso);
-  return Number.isNaN(date.getTime())
-    ? 'Data non impostata'
-    : date.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-function createId() {
-  return crypto.randomUUID();
-}
-
 function isEmptyValue(value) {
   return !String(value || '').trim();
 }
@@ -317,26 +304,10 @@ function readTextFile(fileInput) {
 }
 
 function getFilteredLessons() {
-  const searchInput = document.getElementById('global-search');
-  const query = (searchInput?.value || '').trim().toLowerCase();
-
   let filtered = [...lessons];
 
   if (currentCategory !== 'all') {
     filtered = filtered.filter(lesson => lesson.category === currentCategory);
-  }
-
-  if (query) {
-    filtered = filtered.filter(lesson => {
-      const notesText = lesson.notes.join(' ').toLowerCase();
-      const tagsText = lesson.tags.join(' ').toLowerCase();
-      return (
-        lesson.lessonTitle.toLowerCase().includes(query) ||
-        lesson.category.toLowerCase().includes(query) ||
-        notesText.includes(query) ||
-        tagsText.includes(query)
-      );
-    });
   }
 
   if (currentSort === 'title') {
@@ -977,32 +948,6 @@ function syncSortUi() {
   });
 }
 
-function setupSearchInput() {
-  const inputs = document.querySelectorAll('.search-input');
-  inputs.forEach(input => {
-    input.addEventListener('focus', () => {
-      input.parentElement?.classList.add('active');
-    });
-    input.addEventListener('blur', () => {
-      input.parentElement?.classList.remove('active');
-    });
-  });
-
-  const globalSearch = document.getElementById('global-search');
-  if (globalSearch) {
-    globalSearch.addEventListener('input', renderLessons);
-  }
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
 window.editLesson = editLesson;
 window.deleteLesson = deleteLesson;
 window.filterByCategory = filterByCategory;
@@ -1013,7 +958,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadUiPrefs();
   setupRating();
   setupSortButtons();
-  setupSearchInput();
   setupSharedForms();
 
   document.getElementById('save-lesson-btn')?.addEventListener('click', () => {
